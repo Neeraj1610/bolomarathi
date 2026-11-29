@@ -1,4 +1,4 @@
-const CACHE = 'pt-v6';
+const CACHE = 'pt-v7';
 const ASSETS = ['./', './index.html', './privacy.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
 
