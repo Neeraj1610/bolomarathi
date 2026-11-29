@@ -439,18 +439,26 @@ function speak(text,rate,pitch){
 /* ======================================================================
    RECORDER (local only: kept in memory, never uploaded or saved)
    ====================================================================== */
-const Rec={stream:null,mr:null,chunks:[],url:null,
+const Rec={stream:null,mr:null,chunks:[],url:null,audio:null,
   async start(){
     if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording is not supported on this phone.');return false;}
     try{this.stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){toast('Microphone permission is needed to record.');return false;}
     this.chunks=[];this.mr=new MediaRecorder(this.stream);
     this.mr.ondataavailable=e=>{if(e.data.size)this.chunks.push(e.data);};
-    this.mr.start();return true;},
+    this.mr.start(250); /* collect data every 250 ms so nothing is lost when recording stops */
+    return true;},
   stop(){return new Promise(res=>{if(!this.mr||this.mr.state==='inactive'){res(null);return;}
     this.mr.onstop=()=>{this.clear();const b=new Blob(this.chunks,{type:this.mr.mimeType||'audio/webm'});this.url=URL.createObjectURL(b);this.release();res(this.url);};this.mr.stop();});},
-  play(){if(this.url){new Audio(this.url).play().catch(()=>{});}},
+  play(){
+    if(!this.url)return;
+    /* keep one audio element alive: a throwaway new Audio() can be garbage-collected mid-play (playback cut short) */
+    if(!this.audio){this.audio=new Audio();this.audio.preload='auto';}
+    try{this.audio.pause();}catch(e){}
+    if(this.audio.src!==this.url){this.audio.src=this.url;this.audio.load();}
+    this.audio.currentTime=0;
+    this.audio.play().catch(()=>toast('Could not play your recording.'));},
   release(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}},
-  clear(){if(this.url){URL.revokeObjectURL(this.url);this.url=null;}}
+  clear(){if(this.audio){try{this.audio.pause();}catch(e){}this.audio.removeAttribute('src');}if(this.url){URL.revokeObjectURL(this.url);this.url=null;}}
 };
 
 /* ======================================================================
