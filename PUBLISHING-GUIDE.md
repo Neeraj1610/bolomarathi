@@ -9,22 +9,22 @@ This guide assumes PayTest Kit already lives in your `Neeraj1610.github.io` repo
 ## Step 1 — Put the app online (free, about 10 minutes)
 
 1. Before uploading, open `privacy.html` and replace both instances of `YOUR_EMAIL@example.com` with your contact email.
-2. On GitHub, create a new **public** repository named `bolamarathi`.
+2. On GitHub, create a new **public** repository named `bolomarathi`.
 3. Upload everything in this folder **except** the `store/` folder, this guide and `.nojekyll`: that is `index.html`, `privacy.html`, `manifest.webmanifest`, `sw.js` and the `icons/` folder.
 4. Go to repository **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
 5. After 1–2 minutes the app is live at:
-   `https://Neeraj1610.github.io/bolamarathi/`
+   `https://Neeraj1610.github.io/bolomarathi/`
 6. Open that link on your phone and tap a speaker button to check the audio.
 
 ## Step 2 — Generate the Android app file (about 10 minutes)
 
 1. Go to **pwabuilder.com** and enter the app URL from Step 1.
 2. Click **Package for stores → Android → Generate package**, with these settings:
-   - Package ID: `io.github.neeraj1610.bolamarathi` (lowercase only)
+   - Package ID: `io.github.neeraj1610.bolomarathi` (lowercase only)
    - App name: `Bola Marathi`
    - Signing key: **Create new** (a separate key from PayTest Kit)
 3. Download the zip. It contains the `.aab` file, the **signing key and its passwords** (back these up in two safe places; losing them means you can never update the app), and an `assetlinks.json`.
-4. Android only reads the verification file from the root of your site, so it must go into your existing **`Neeraj1610.github.io`** repository, not the `bolamarathi` one. Open `.well-known/assetlinks.json` there. It is a list in square brackets `[ ... ]` holding PayTest Kit's entry. Add a comma after that entry and paste in the entry from Bola Marathi's `assetlinks.json` (the part between its outer square brackets). The result is one list with two entries.
+4. Android only reads the verification file from the root of your site, so it must go into your existing **`Neeraj1610.github.io`** repository, not the `bolomarathi` one. Open `.well-known/assetlinks.json` there. It is a list in square brackets `[ ... ]` holding PayTest Kit's entry. Add a comma after that entry and paste in the entry from Bola Marathi's `assetlinks.json` (the part between its outer square brackets). The result is one list with two entries.
 5. **After your first upload to Play Console (Step 4):** Google re-signs the app with its own key. Go to **Play Console → Bola Marathi → Test and release → App integrity → App signing**, copy the Digital Asset Links entry shown there, and use it in place of the Bola Marathi entry you added. Otherwise the app shows a browser address bar when installed from the Play Store.
 
 ## Step 3 — Developer account

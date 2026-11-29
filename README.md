@@ -2,7 +2,7 @@
 
 An offline Android app (PWA) that teaches everyday spoken Marathi to Hindi and English speakers: phrases with audio, easy pronunciation, English and Hindi meanings, and practice quizzes.
 
-**Live site:** https://neeraj1610.github.io/bolamarathi/
+**Live site:** https://neeraj1610.github.io/bolomarathi/
 
 ## What's in this repo
 
