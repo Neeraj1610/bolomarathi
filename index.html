@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bola Marathi</title>
+<meta name="description" content="Learn to speak everyday Marathi: phrases with audio, easy pronunciation, English and Hindi meanings, and practice quizzes.">
+<meta name="theme-color" content="#0F5257">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/* VOICE: warm, encouraging tutor. IDEA: a Paithani-bordered phrasebook card.
+   PICTURE: the phrase card itself, Devanagari large. COLOUR: peacock green, marigold, off-white.
+   TYPE: system sans + system Devanagari. LAYOUT: single column, bottom tabs. */
+:root{
+  --bg:#FAF7F2; --card:#FFFFFF; --ink:#16302F; --muted:#5E716F; --line:#E6DFD3;
+  --green:#0F5257; --green2:#16707A; --gold:#F2A541; --gold-soft:#FDEBCB; --ok:#1E8E5A; --bad:#C2453D;
+  --r:16px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent}
+.mr{font-family:"Noto Sans Devanagari","Mukta","Kohinoor Devanagari",system-ui,sans-serif}
+header{background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:sticky;top:0;z-index:5}
+header .t{display:flex;align-items:baseline;gap:10px}
+header h1{margin:0;font-size:21px}
+header .mr{font-size:18px;color:var(--gold)}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+.border{height:6px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,var(--green2) 14px 18px,var(--gold) 18px 22px,var(--green) 22px 28px)}
+main{max-width:680px;margin:0 auto;padding:16px 14px calc(96px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+h2{font-size:18px;margin:4px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--green)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.topic .ic{font-size:13px;font-weight:700;color:var(--green);background:var(--gold-soft);border-radius:999px;padding:2px 10px;align-self:flex-start}
+.topic .mr{font-size:19px;font-weight:700}
+.topic .en{font-size:13.5px;color:var(--muted)}
+.bar{height:6px;background:#EFE8DC;border-radius:99px;overflow:hidden;margin-top:auto}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
+.back{background:none;border:0;color:var(--green);font:inherit;font-weight:700;padding:6px 0;cursor:pointer;min-height:44px}
+.lessonhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phr{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;margin-bottom:12px;position:relative;overflow:hidden}
+.phr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--green)}
+.phr.done::before{background:var(--gold)}
+.phr .row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.phr .mr{font-size:24px;font-weight:700;line-height:1.3}
+.phr .ro{color:var(--green2);font-weight:600;font-size:15px;margin-top:2px}
+.phr .en{margin-top:6px;font-size:15px}
+.phr .hi{font-size:14px;color:var(--muted)}
+.phr .tip{margin-top:8px;font-size:13px;background:var(--gold-soft);border-radius:10px;padding:6px 10px}
+.spk{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer}
+.spk svg{width:22px;height:22px}
+.spk.slow{background:#fff;color:var(--green);border:2px solid var(--green);width:auto;height:40px;border-radius:999px;padding:0 14px;font-size:13px;font-weight:800}
+.acts{display:flex;gap:8px;align-items:center;margin-top:10px}
+.lrn{margin-left:auto;background:none;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;min-height:40px}
+.phr.done .lrn{background:var(--gold);border-color:var(--gold);color:#3A2600}
+.btn{display:block;width:100%;background:var(--green);color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;min-height:48px}
+.btn.alt{background:var(--card);color:var(--green);border:2px solid var(--green)}
+.note{font-size:13px;color:var(--muted);margin:10px 0}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px;text-align:center}
+.qcard .lab{font-size:13px;color:var(--muted)}
+.qcard .q{font-size:22px;font-weight:700;margin:8px 0}
+.qcard .q.mr{font-size:28px}
+.opts{display:grid;gap:10px}
+.opt{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;text-align:left;cursor:pointer;color:var(--ink);min-height:52px}
+.opt .mr{font-size:19px;font-weight:700}
+.opt small{display:block;color:var(--muted);font-size:13px}
+.opt.right{border-color:var(--ok);background:#D4EFE1}
+.opt.wrong{border-color:var(--bad);background:#FBEAE8}
+.qtop{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px}
+.result{text-align:center;padding:10px 0}
+.result .big{font-size:44px;font-weight:800;color:var(--green)}
+.seg{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{flex:1;min-width:120px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink);min-height:44px}
+.seg button.on{border-color:var(--green);color:var(--green);background:#E8F2F2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:6px 0;font-size:14.5px}
+.voicewarn{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;display:none}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;padding:9px 4px 10px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-height:56px}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--green)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.phr,.opt{transition:background .15s,border-color .15s}}
+footer{text-align:center;font-size:12.5px;color:var(--muted);margin-top:20px}
+footer a{color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <div class="t"><h1>Bola Marathi</h1><span class="mr">बोला मराठी</span></div>
+  <p>Speak everyday Marathi, one phrase at a time</p>
+</header>
+<div class="border"></div>
+
+<main>
+<section class="view on" id="home">
+  <div class="stats">
+    <div class="stat"><b id="stLearned">0</b><span>Phrases learned</span></div>
+    <div class="stat"><b id="stStreak">0</b><span>Day streak</span></div>
+    <div class="stat"><b id="stBest">–</b><span>Best quiz</span></div>
+  </div>
+  <h2>Lessons</h2>
+  <div class="topics" id="topics"></div>
+</section>
+
+<section class="view" id="lesson">
+  <div class="lessonhead"><button class="back" id="backBtn">← All lessons</button><span class="note" id="lessonCount"></span></div>
+  <h2 id="lessonTitle"></h2>
+  <div class="voicewarn" id="voiceWarn"></div>
+  <div id="phrases"></div>
+  <button class="btn" id="lessonQuiz">Practise this lesson</button>
+</section>
+
+<section class="view" id="quiz">
+  <div id="quizBody"></div>
+</section>
+
+<section class="view" id="guide">
+  <h2>How Marathi works</h2>
+  <div class="card"><h3>Script</h3><p>Marathi uses Devanagari, the same script as Hindi. If you can read Hindi, you can already read Marathi. One extra letter to learn: <b class="mr">ळ</b> (ḷa), a heavy "L" made with the tongue curled back, as in <span class="mr">सकाळ</span> (sakaal, morning).</p></div>
+  <div class="card"><h3>Respect: तुम्ही vs तू</h3><p>Use <b class="mr">तुम्ही</b> (tumhi) for elders, strangers and shopkeepers. <b class="mr">तू</b> (tu) is only for close friends and children. Every phrase in this app uses the respectful form.</p></div>
+  <div class="card"><h3>"Aahe" is your best friend</h3><p><b class="mr">आहे</b> (aahe) means "is / am". <span class="mr">ठीक आहे</span> = it's fine. <span class="mr">महाग आहे</span> = it's expensive. Most simple sentences end with it.</p></div>
+  <div class="card"><h3>Questions end with "kaa?"</h3><p>Add <b class="mr">का?</b> (kaa) at the end to turn a sentence into a yes/no question: <span class="mr">पाणी आहे</span> (there is water) → <span class="mr">पाणी आहे का?</span> (is there water?).</p></div>
+  <div class="card"><h3>Male and female speakers</h3><p>Some verbs change with the speaker's gender: a man says <span class="mr">मी राहतो</span> (mi raahto), a woman says <span class="mr">मी राहते</span> (mi raahte). The app shows both where it matters.</p></div>
+  <div class="card"><h3>Hearing the audio</h3><p>The app speaks using your phone's built-in voice. For the best sound, install the Marathi voice: Android Settings → search "Text-to-speech" → Google engine → Install voice data → Marathi.</p></div>
+  <footer>Bola Marathi works offline and collects no data. <a href="privacy.html">Privacy policy</a></footer>
+</section>
+</main>
+
+<nav>
+  <button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"/><path d="M8 8h6"/></svg>Lessons</button>
+  <button data-v="quiz" id="navQuiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Practice</button>
+  <button data-v="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6v12M6 12h12"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>Basics</button>
+</nav>
+
+<script>
+{
+/* ================= CONTENT =================
+   [marathi, pronunciation, english, hindi, tip?]  */
+const TOPICS=[
+ {id:'greet',mr:'नमस्कार',en:'Greetings',items:[
+  ['नमस्कार','namaskaar','Hello','नमस्ते'],
+  ['कसे आहात?','kase aahaat?','How are you?','आप कैसे हैं?','To a woman: कशा आहात? (kashaa aahaat?)'],
+  ['मी ठीक आहे','mi theek aahe','I am fine','मैं ठीक हूँ'],
+  ['धन्यवाद','dhanyavaad','Thank you','धन्यवाद'],
+  ['शुभ सकाळ','shubh sakaal','Good morning','सुप्रभात'],
+  ['शुभ रात्री','shubh raatri','Good night','शुभ रात्रि'],
+  ['पुन्हा भेटू','punhaa bhetu','See you again','फिर मिलेंगे'],
+  ['हो','ho','Yes','हाँ'],
+  ['नाही','naahi','No','नहीं'],
+  ['ठीक आहे','theek aahe','Okay / fine','ठीक है']
+ ]},
+ {id:'intro',mr:'ओळख',en:'Introduce yourself',items:[
+  ['माझं नाव राहुल आहे','maajha naav Raahul aahe','My name is Rahul','मेरा नाम राहुल है','Swap in your own name.'],
+  ['तुमचं नाव काय?','tumcha naav kaay?','What is your name?','आपका नाम क्या है?'],
+  ['तुम्हाला भेटून आनंद झाला','tumhaala bhetun aanand jhaalaa','Nice to meet you','आपसे मिलकर खुशी हुई'],
+  ['मी पुण्यात राहतो','mi punyaat raahto','I live in Pune','मैं पुणे में रहता हूँ','Woman says: मी पुण्यात राहते (raahte)'],
+  ['तुम्ही कुठे राहता?','tumhi kuthe raahtaa?','Where do you live?','आप कहाँ रहते हैं?'],
+  ['मी इथे काम करतो','mi ithe kaam karto','I work here','मैं यहाँ काम करता हूँ','Woman says: मी इथे काम करते (karte)'],
+  ['तुम्ही काय करता?','tumhi kaay kartaa?','What do you do?','आप क्या करते हैं?'],
+  ['मला थोडं मराठी येतं','malaa thoda Marathi yeta','I know a little Marathi','मुझे थोड़ी मराठी आती है'],
+  ['मी मराठी शिकतोय','mi Marathi shiktoy','I am learning Marathi','मैं मराठी सीख रहा हूँ','Woman says: मी मराठी शिकतेय (shiktey)']
+ ]},
+ {id:'ask',mr:'प्रश्न',en:'Asking questions',items:[
+  ['काय?','kaay?','What?','क्या?'],
+  ['कुठे?','kuthe?','Where?','कहाँ?'],
+  ['कधी?','kadhi?','When?','कब?'],
+  ['का?','kaa?','Why?','क्यों?','At the end of a sentence, का? also turns it into a yes/no question.'],
+  ['कोण?','kon?','Who?','कौन?'],
+  ['किती?','kiti?','How much / how many?','कितना?'],
+  ['हे काय आहे?','he kaay aahe?','What is this?','यह क्या है?'],
+  ['किती वाजले?','kiti vaajle?','What time is it?','कितने बजे हैं?'],
+  ['तुम्हाला हिंदी येतं का?','tumhaala Hindi yeta kaa?','Do you know Hindi?','क्या आपको हिंदी आती है?']
+ ]},
+ {id:'num',mr:'आकडे',en:'Numbers',items:[
+  ['एक  १','ek','One','एक'],['दोन  २','don','Two','दो'],['तीन  ३','teen','Three','तीन'],
+  ['चार  ४','chaar','Four','चार'],['पाच  ५','paach','Five','पाँच'],['सहा  ६','sahaa','Six','छह'],
+  ['सात  ७','saat','Seven','सात'],['आठ  ८','aath','Eight','आठ'],['नऊ  ९','nau','Nine','नौ'],
+  ['दहा  १०','dahaa','Ten','दस'],['वीस  २०','vees','Twenty','बीस'],['पन्नास  ५०','pannaas','Fifty','पचास'],
+  ['शंभर  १००','shambhar','One hundred','सौ']
+ ]},
+ {id:'shop',mr:'खरेदी',en:'Shopping',items:[
+  ['याची किंमत किती?','yaachi kimmat kiti?','What is the price of this?','इसकी कीमत कितनी है?'],
+  ['खूप महाग आहे','khoop mahaag aahe','It is very expensive','बहुत महँगा है'],
+  ['थोडं कमी करा','thoda kami karaa','Reduce it a little','थोड़ा कम कीजिए'],
+  ['मला हे हवं आहे','malaa he hava aahe','I want this','मुझे यह चाहिए'],
+  ['मला हे नको','malaa he nako','I don\'t want this','मुझे यह नहीं चाहिए'],
+  ['दुसरा रंग आहे का?','dusraa rang aahe kaa?','Is there another colour?','दूसरा रंग है क्या?'],
+  ['एक किलो कांदे द्या','ek kilo kaande dyaa','Give me one kilo of onions','एक किलो प्याज़ दीजिए'],
+  ['UPI चालेल का?','UPI chaalel kaa?','Will UPI work?','UPI चलेगा क्या?'],
+  ['सुट्टे पैसे आहेत का?','sutte paise aahet kaa?','Do you have change?','छुट्टे पैसे हैं क्या?'],
+  ['बिल द्या','bill dyaa','Give me the bill','बिल दीजिए']
+ ]},
+ {id:'travel',mr:'प्रवास',en:'Auto & directions',items:[
+  ['स्टेशनला येणार का?','stationlaa yenaar kaa?','Will you go to the station?','स्टेशन चलोगे क्या?','Ask autos this way: put the place + "-laa yenaar kaa?"'],
+  ['मीटरने चला','meterne chalaa','Go by the meter','मीटर से चलिए'],
+  ['इथे थांबा','ithe thaambaa','Stop here','यहाँ रुकिए'],
+  ['सरळ जा','saral jaa','Go straight','सीधे जाइए'],
+  ['डावीकडे वळा','daaveekade valaa','Turn left','बाएँ मुड़िए'],
+  ['उजवीकडे वळा','ujveekade valaa','Turn right','दाएँ मुड़िए'],
+  ['किती लांब आहे?','kiti laamb aahe?','How far is it?','कितनी दूर है?'],
+  ['हळू चालवा','haloo chaalvaa','Drive slowly','धीरे चलाइए'],
+  ['बस स्टॉप कुठे आहे?','bus stop kuthe aahe?','Where is the bus stop?','बस स्टॉप कहाँ है?'],
+  ['मला उशीर होतोय','malaa usheer hotoy','I am getting late','मुझे देर हो रही है']
+ ]},
+ {id:'food',mr:'जेवण',en:'Food & eating out',items:[
+  ['मला भूक लागली आहे','malaa bhook laagli aahe','I am hungry','मुझे भूख लगी है'],
+  ['मला तहान लागली आहे','malaa tahaan laagli aahe','I am thirsty','मुझे प्यास लगी है'],
+  ['पाणी द्या','paani dyaa','Please give water','पानी दीजिए'],
+  ['एक चहा द्या','ek chahaa dyaa','One tea, please','एक चाय दीजिए'],
+  ['मेनू दाखवा','menu daakhvaa','Show the menu','मेनू दिखाइए'],
+  ['तिखट कमी','tikhat kami','Less spicy','तीखा कम'],
+  ['मी शाकाहारी आहे','mi shaakaahaari aahe','I am vegetarian','मैं शाकाहारी हूँ'],
+  ['पार्सल करा','parcel karaa','Pack it to take away','पार्सल कर दीजिए'],
+  ['खूप छान आहे','khoop chhaan aahe','It is very nice','बहुत अच्छा है'],
+  ['जेवण झालं का?','jevan jhaala kaa?','Have you eaten?','खाना हो गया?','A warm, everyday way to greet friends and neighbours.']
+ ]},
+ {id:'polite',mr:'उपयोगी',en:'Useful & polite',items:[
+  ['माफ करा','maaf karaa','Sorry / excuse me','माफ़ कीजिए'],
+  ['मला समजलं नाही','malaa samajla naahi','I didn\'t understand','मुझे समझ नहीं आया'],
+  ['पुन्हा सांगा','punhaa saangaa','Please say it again','फिर से बताइए'],
+  ['हळू बोला','haloo bolaa','Please speak slowly','धीरे बोलिए'],
+  ['जरा मदत करा','jaraa madat karaa','Please help me','ज़रा मदद कीजिए','जरा (jaraa) softens a request, like "please".'],
+  ['काही हरकत नाही','kaahi harkat naahi','No problem','कोई बात नहीं'],
+  ['चालेल','chaalel','That works / fine','चलेगा'],
+  ['याला मराठीत काय म्हणतात?','yaalaa Marathit kaay mhantaat?','What is this called in Marathi?','इसे मराठी में क्या कहते हैं?'],
+  ['मला मराठी शिकायचं आहे','malaa Marathi shikaaycha aahe','I want to learn Marathi','मुझे मराठी सीखनी है']
+ ]}
+];
+
+/* ================= STATE ================= */
+const KEY='bolamarathi_v1';
+let S={learned:{},best:null,days:[]};
+try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S,JSON.parse(raw)); }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+const pid=(t,i)=>t.id+':'+i;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function markActive(){ const t=today(); if(!S.days.includes(t)){ S.days.push(t); S.days=S.days.slice(-400); save(); } }
+function streak(){
+  const set=new Set(S.days); let n=0; const d=new Date();
+  if(!set.has(today())) d.setDate(d.getDate()-1);
+  while(true){ const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(set.has(k)){n++;d.setDate(d.getDate()-1);} else break; }
+  return n;
+}
+
+/* ================= SPEECH ================= */
+let voice=null, voiceLang='';
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>/^mr/i.test(v.lang))||vs.find(v=>/^hi/i.test(v.lang))||null;
+  voiceLang=voice?voice.lang:'';
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function speak(text,rate){
+  if(!('speechSynthesis' in window)){ warnVoice('Audio is not supported on this device.'); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/\s+[०-९]+$/,''));
+  if(voice){ u.voice=voice; u.lang=voice.lang; } else u.lang='mr-IN';
+  u.rate=rate||0.9;
+  speechSynthesis.speak(u);
+  if(voice && /^hi/i.test(voiceLang)) warnVoice('No Marathi voice found, so a Hindi voice is reading. For the right accent, install Marathi in your phone\'s Text-to-speech settings (see Basics).');
+}
+function warnVoice(msg){ const w=$('#voiceWarn'); w.textContent=msg; w.style.display='block'; }
+
+/* ================= NAV ================= */
+function show(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='lesson'&&b.dataset.v==='home')));
+  window.scrollTo(0,0);
+}
+document.querySelector('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.v==='quiz') startQuiz(null);
+  else { if(b.dataset.v==='home') renderHome(); show(b.dataset.v); }
+});
+
+/* ================= HOME ================= */
+function renderHome(){
+  const total=Object.keys(S.learned).length;
+  $('#stLearned').textContent=total;
+  $('#stStreak').textContent=streak();
+  $('#stBest').textContent=S.best==null?'–':S.best+'/10';
+  $('#topics').innerHTML=TOPICS.map((t,ti)=>{
+    const done=t.items.filter((_,i)=>S.learned[pid(t,i)]).length;
+    return `<button class="topic" data-t="${ti}"><span class="ic">Lesson ${ti+1}</span><span class="mr">${esc(t.mr)}</span><span class="en">${esc(t.en)} · ${done}/${t.items.length}</span><span class="bar"><i style="width:${done/t.items.length*100}%"></i></span></button>`;
+  }).join('');
+}
+$('#topics').addEventListener('click',e=>{ const b=e.target.closest('.topic'); if(b) openLesson(+b.dataset.t); });
+
+/* ================= LESSON ================= */
+let curT=0;
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function openLesson(ti){
+  curT=ti; const t=TOPICS[ti];
+  $('#lessonTitle').innerHTML=`<span class="mr">${esc(t.mr)}</span> · ${esc(t.en)}`;
+  renderPhrases(); show('lesson'); markActive();
+}
+function renderPhrases(){
+  const t=TOPICS[curT];
+  const done=t.items.filter((_,i)=>S.learned[pid(t,i)]).length;
+  $('#lessonCount').textContent=`${done} of ${t.items.length} learned`;
+  $('#phrases').innerHTML=t.items.map((p,i)=>{
+    const on=!!S.learned[pid(t,i)];
+    return `<div class="phr ${on?'done':''}">
+      <div class="row"><div><div class="mr">${esc(p[0])}</div><div class="ro">${esc(p[1])}</div></div>
+      <button class="spk" data-say="${i}" aria-label="Play">${SPK}</button></div>
+      <div class="en">${esc(p[2])}</div><div class="hi mr">${esc(p[3])}</div>
+      ${p[4]?`<div class="tip">${esc(p[4])}</div>`:''}
+      <div class="acts"><button class="spk slow" data-slow="${i}" aria-label="Play slowly">Slow</button>
+      <button class="lrn" data-l="${i}">${on?'✓ Learned':'Mark learned'}</button></div></div>`;
+  }).join('');
+}
+$('#phrases').addEventListener('click',e=>{
+  const t=TOPICS[curT]; const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.say!==undefined) speak(t.items[+b.dataset.say][0],0.9);
+  else if(b.dataset.slow!==undefined) speak(t.items[+b.dataset.slow][0],0.6);
+  else if(b.dataset.l!==undefined){ const k=pid(t,+b.dataset.l); if(S.learned[k]) delete S.learned[k]; else S.learned[k]=1; save(); renderPhrases(); }
+});
+$('#backBtn').addEventListener('click',()=>{ renderHome(); show('home'); });
+$('#lessonQuiz').addEventListener('click',()=>startQuiz(curT));
+
+/* ================= QUIZ ================= */
+let Q=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function poolFor(ti){
+  const all=[]; TOPICS.forEach((t,x)=>t.items.forEach((p,i)=>all.push({p,t:x,k:pid(t,i)})));
+  if(ti!==null) return {pool:all.filter(o=>o.t===ti),all};
+  const learned=all.filter(o=>S.learned[o.k]);
+  return {pool:learned.length>=4?learned:all,all};
+}
+function startQuiz(ti){
+  const {pool,all}=poolFor(ti);
+  const qs=shuffle(pool).slice(0,10).map((o,n)=>{
+    const type=n%3; // 0: English→Marathi, 1: Marathi→English, 2: listen→English
+    const same=all.filter(x=>x.t===o.t&&x.k!==o.k), other=all.filter(x=>x.t!==o.t);
+    const distract=shuffle(same).slice(0,3); while(distract.length<3) distract.push(shuffle(other)[0]);
+    return {o,type,opts:shuffle([o,...distract])};
+  });
+  Q={qs,i:0,score:0,ti,answered:false};
+  show('quiz'); renderQ(); markActive();
+}
+function renderQ(){
+  const q=Q.qs[Q.i], p=q.o.p;
+  let head;
+  if(q.type===0) head=`<div class="lab">How do you say this in Marathi?</div><div class="q">${esc(p[2])}</div>`;
+  else if(q.type===1) head=`<div class="lab">What does this mean?</div><div class="q mr">${esc(p[0])}</div><div class="note">${esc(p[1])}</div>`;
+  else head=`<div class="lab">Listen and choose the meaning</div><div style="display:flex;justify-content:center;margin:10px 0"><button class="spk" id="qPlay" aria-label="Play">${SPK}</button></div>`;
+  const opts=q.opts.map((o,n)=>q.type===0
+    ?`<button class="opt" data-n="${n}"><span class="mr">${esc(o.p[0])}</span><small>${esc(o.p[1])}</small></button>`
+    :`<button class="opt" data-n="${n}">${esc(o.p[2])}</button>`).join('');
+  $('#quizBody').innerHTML=`<div class="qtop"><span>${Q.ti===null?'Mixed practice':esc(TOPICS[Q.ti].en)}</span><span>Question ${Q.i+1} of ${Q.qs.length} · Score ${Q.score}</span></div>
+    <div class="qcard">${head}</div><div class="opts" id="opts">${opts}</div><div id="qNext"></div>`;
+  Q.answered=false;
+  if(q.type===2) setTimeout(()=>speak(p[0],0.9),250);
+}
+$('#quizBody').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!Q) return;
+  const q=Q.qs[Q.i];
+  if(b.id==='qPlay'){ speak(q.o.p[0],0.9); return; }
+  if(b.id==='nextQ'){ Q.i++; if(Q.i<Q.qs.length) renderQ(); else finishQ(); return; }
+  if(b.id==='again'){ startQuiz(Q.ti); return; }
+  if(b.id==='goHome'){ renderHome(); show('home'); return; }
+  if(b.dataset.n===undefined||Q.answered) return;
+  Q.answered=true;
+  const pick=q.opts[+b.dataset.n], ok=pick.k===q.o.k;
+  if(ok){ Q.score++; S.learned[q.o.k]=1; save(); }
+  document.querySelectorAll('#opts .opt').forEach((el,n)=>{ if(q.opts[n].k===q.o.k) el.classList.add('right'); else if(el===b) el.classList.add('wrong'); });
+  speak(q.o.p[0],0.9);
+  $('#qNext').innerHTML=`<p class="note" style="text-align:center">${ok?'Barobar! (Correct!)':'Answer: <span class="mr">'+esc(q.o.p[0])+'</span> ('+esc(q.o.p[1])+') = '+esc(q.o.p[2])}</p><button class="btn" id="nextQ">${Q.i+1<Q.qs.length?'Next':'See result'}</button>`;
+});
+function finishQ(){
+  const n=Q.qs.length, s=Q.score;
+  if(n===10 && (S.best==null||s>S.best)){ S.best=s; save(); }
+  const msg=s===n?'Ekdam chhaan! (Excellent!)':s>=n*0.7?'Chhaan! (Well done!)':'Keep practising. Roj thoda (a little every day).';
+  $('#quizBody').innerHTML=`<div class="qcard result"><div class="lab">Your score</div><div class="big">${s}/${n}</div><p>${esc(msg)}</p></div>
+    <button class="btn" id="again">Try again</button><div style="height:10px"></div><button class="btn alt" id="goHome">Back to lessons</button>`;
+}
+
+renderHome();
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+}
+</script>
+</body>
+</html>
