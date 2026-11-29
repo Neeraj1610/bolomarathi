@@ -107,6 +107,29 @@ nav.tabs button.on{color:var(--green)}
 nav.tabs svg{width:23px;height:23px}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90%;text-align:center}
 .toast.show{opacity:1}
+/* daily review card */
+.revcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;min-height:64px;border:2px solid var(--gold);background:var(--gold-soft);color:var(--ink);text-align:left}
+.revdot{flex:none;min-width:40px;height:40px;border-radius:20px;padding:0 8px;background:var(--gold);color:var(--gold-ink);display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;font-size:19px}
+/* backup / restore */
+.code{width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);word-break:break-all;resize:vertical}
+.linkbtn{background:none;border:0;min-height:44px;padding:8px;color:var(--green);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.rsmsg{font-size:14px;margin-top:8px}
+.rsmsg.err{color:var(--bad);font-weight:600}
+/* share card sheet */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(11,62,66,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheetbox{background:var(--bg);width:100%;max-width:520px;max-height:100%;overflow:auto;border-radius:26px 26px 0 0;padding:14px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.shimg{display:flex;justify-content:center}
+.shimg img{display:block;height:min(56vh,440px);aspect-ratio:4/5;max-width:100%;object-fit:contain;border-radius:16px;background:var(--green)}
+/* touch targets and focus (UX) */
+.icon,.round{min-width:44px;min-height:44px}
+#v-visit [data-a="slow"],#audioCheck{min-height:44px!important}
+details.basics summary{min-height:44px;padding:10px 0}
+.choice{min-height:56px}
+.small a,p a{display:inline-block;padding:13px 4px;margin:-13px -4px}
+.btn.gold:focus-visible,.hero :focus-visible{outline-color:#fff}
+.btn.gold:focus-visible{box-shadow:0 0 0 6px var(--ink)}
+[hidden]{display:none!important}
+button:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -138,7 +161,9 @@ nav.tabs svg{width:23px;height:23px}
       </div>
       <p class="muted small" style="margin:8px 0 0">Some Marathi verbs change with the speaker (मी राहतो / मी राहते). We'll show yours.</p>
     </div>
-    <div style="margin-top:auto;padding-bottom:28px"><button class="btn" id="setGo">Meet your first neighbour</button></div>
+    <div style="margin-top:auto;padding-bottom:28px;display:flex;flex-direction:column;gap:8px"><button class="btn" id="setGo">Meet your first neighbour</button>
+      <button class="linkbtn" id="setRestoreBtn" aria-expanded="false" aria-controls="setRestore">Moving from another phone? Restore your progress</button>
+      <div id="setRestore" class="card" style="padding:14px 16px" hidden></div></div>
   </div>
 </section>
 
@@ -149,6 +174,7 @@ nav.tabs svg{width:23px;height:23px}
     <div style="text-align:right"><div class="d" style="font-size:26px;line-height:1;color:var(--green)"><span id="pplCount">0</span><span class="muted" style="font-size:16px"> / <span id="pplTotal">8</span></span></div><div class="muted small">people you can talk to</div></div>
   </div>
   <div class="pad" style="margin-top:16px" id="heroWrap"></div>
+  <div class="pad" id="reviewWrap"></div>
   <div class="pad" style="display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px"><div class="d" style="font-size:19px">Your neighbourhood</div><div class="muted small" id="streakTxt"></div></div>
   <div class="map" id="map"></div>
 </section>
@@ -168,7 +194,21 @@ nav.tabs svg{width:23px;height:23px}
     <div class="muted small" id="bestTxt" style="text-align:center"></div>
   </div>
   <div class="pad" style="margin-top:18px"><div class="d" style="font-size:19px;margin-bottom:6px">Your phrasebook</div><div id="phrasebook"></div></div>
-  <div class="pad" style="margin-top:18px">
+  <div class="pad" style="margin-top:22px">
+    <div class="d" style="font-size:19px">Your progress</div>
+    <p class="muted small" style="margin:2px 0 10px">Pontalk saves your progress only on this phone. To move to a new phone, or before clearing app data, make a backup code and keep it somewhere safe, like a note or a chat with yourself. The code holds only your progress and settings.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn ghost" id="bkMake">Back up progress</button>
+      <div id="bkOut" hidden style="display:flex;flex-direction:column;gap:8px">
+        <label class="label" for="bkCode">YOUR BACKUP CODE</label>
+        <textarea id="bkCode" class="code" rows="4" readonly></textarea>
+        <div class="row"><button class="btn" id="bkCopy">Copy</button><button class="btn ghost" id="bkShare">Share</button></div>
+      </div>
+      <button class="btn plain" id="rsOpen" aria-expanded="false" aria-controls="rsBox">Restore from a code</button>
+      <div id="rsBox" class="card" style="padding:14px 16px" hidden></div>
+    </div>
+  </div>
+  <div class="pad" style="margin-top:22px">
     <div class="d" style="font-size:19px">Marathi basics</div>
     <details class="basics"><summary>Same script as Hindi</summary><p>Marathi uses Devanagari. If you read Hindi, you can read Marathi. One extra letter: <b>ळ</b>, a heavy "L" with the tongue curled back, as in सकाळ (sakaal, morning).</p></details>
     <details class="basics"><summary>तुम्ही, the respectful "you"</summary><p>Use तुम्ही (tumhi) with elders, shopkeepers and strangers. तू (tu) is only for close friends and children. Pontalk uses तुम्ही everywhere.</p></details>
@@ -193,6 +233,14 @@ nav.tabs svg{width:23px;height:23px}
   <button data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>Practice</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
+<div class="overlay" id="shareSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sheetbox">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="d" id="shTitle" style="font-size:21px">Share this phrase</div><button class="icon" id="shClose" aria-label="Close"></button></div>
+    <div class="shimg"><img id="shImg" alt=""></div>
+    <div class="row"><button class="btn" id="shShare">Share</button><button class="btn ghost" id="shSave">Save picture</button></div>
+    <p class="muted small" id="shNote" role="status" style="margin:0;text-align:center"></p>
+  </div>
+</div>
 
 <script>
 {
@@ -370,6 +418,30 @@ let S={setup:null,learned:{},review:{},done:{},stars:{},best:null,days:[]};
 try{const old=JSON.parse(localStorage.getItem(KEY)||'null'); if(old) S=Object.assign(S,old);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const $=s=>document.querySelector(s);
+
+/* ---- Daily review: a simple spaced schedule ----
+   S.srs[key] = [level, dueDay]. dueDay is a local day number.
+   level 0 = needs practice (due now). Each success moves it on: due again 1, 3, then 7 days later.
+   A success at level 3 (the 7-day review) graduates the phrase: [4,0], never due again unless missed later. */
+const GAPS=[1,3,7];
+const dayNum=(d=new Date())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+function srsMigrate(){
+  /* Older saved state has no schedule: add one without touching existing progress. */
+  if(!S.srs||typeof S.srs!=='object'||Array.isArray(S.srs))S.srs={};
+  const t=dayNum();let n=0;
+  Object.keys(S.review||{}).forEach(k=>{const s=S.srs[k];if(!Array.isArray(s)||s[0]>0)S.srs[k]=[0,t];});
+  /* phrases learned before the schedule existed: spread their first review over the next 3 days */
+  Object.keys(S.learned||{}).forEach(k=>{if(!Array.isArray(S.srs[k]))S.srs[k]=[1,t+1+(n++%3)];});
+}
+srsMigrate();save();
+function isDue(k){const s=S.srs[k];return !!S.review[k]||(Array.isArray(s)&&s[0]<4&&s[1]<=dayNum());}
+function srsFail(k){S.review[k]=1;S.srs[k]=[0,dayNum()];}
+function srsPass(k){
+  const s=S.srs[k],t=dayNum();delete S.review[k];
+  if(!Array.isArray(s)){S.srs[k]=[1,t+GAPS[0]];return;}
+  if(s[0]>=4||s[1]>t)return; /* not due yet: practising early doesn't move the schedule */
+  const lvl=s[0]+1;S.srs[k]=lvl>GAPS.length?[4,0]:[lvl,t+GAPS[lvl-1]];
+}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pkey=(p,i)=>p.id+':'+i;
 const fmtDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -411,6 +483,7 @@ const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 const PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>';
 const MIC='<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const BACK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const SHARE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 const CLOSE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 /* ======================================================================
@@ -527,6 +600,11 @@ function renderHome(){
       <button class="btn gold" style="margin-top:16px" id="heroGo">Quick review</button></div>`;
     $('#heroGo').onclick=()=>startQuiz();
   }
+  const dueN=allMet().filter(o=>isDue(o.k)).length;
+  $('#reviewWrap').innerHTML=dueN?`<button class="card revcard" id="reviewGo"><span class="revdot" aria-hidden="true">${dueN}</span>
+    <span style="flex:1;text-align:left"><b class="d" style="font-size:18px;display:block;line-height:1.2">${dueN} phrase${dueN>1?'s':''} to review</b><span class="small muted">Quick daily review · about a minute</span></span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:'';
+  if(dueN)$('#reviewGo').onclick=()=>startQuiz('due');
   const rows=PEOPLE.map((p,i)=>{
     const done=!!S.done[p.id], now=i===cur, side=i%2?'right':'';
     const pin=done?`<div class="pin" style="background:${p.look.bg}">${portrait(p,54)}</div>`:now?`<div class="pin now" style="background:${p.look.bg}">${portrait(p,64)}</div>`:`<div class="pin">${LOCK}</div>`;
@@ -619,7 +697,8 @@ function renderVisit(){
         <div class="d" style="font-size:30px;line-height:1.1">You can now talk to ${esc(p.name)}</div>
         <div style="color:var(--mint)">${Object.keys(S.done).length} of ${PEOPLE.length} people in your Pune${streak()?' · '+streak()+'-day streak':''}</div></div>
       <div style="background:var(--bg);color:var(--ink);border-radius:20px;padding:14px 16px"><div class="label">TRY IT FOR REAL</div>
-        <div style="margin-top:4px">Next time you're at a ${esc(p.place.toLowerCase())}, say <b lang="mr">"${esc(form(p.phrases[V.log.length?V.log[0]:0])[0])}"</b>. Then tap the button below.</div></div>
+        <div style="margin-top:4px">Next time you're at a ${esc(p.place.toLowerCase())}, say <b lang="mr">"${esc(form(p.phrases[V.log.length?V.log[0]:0])[0])}"</b>. Then tap the button below.</div>
+        <button class="btn plain" data-a="sharecard" style="margin-top:10px;min-height:44px;color:var(--green)">${SHARE} Share as a picture</button></div>
       <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
         <button class="btn ghost" data-a="real" style="background:transparent;color:var(--gold);border-color:var(--gold)">I said it in real life</button>
         <button class="btn gold" data-a="close">${next?'Back to my Pune · next: '+esc(next.name):'Back to my Pune'}</button></div></div>`;
@@ -668,7 +747,7 @@ $('#v-visit').addEventListener('click',async e=>{
     if(await Rec.start()){btn.classList.add('live');$('#recTxt').textContent='Recording… tap to stop';}
     return;}
   if(a==='gotit'||a==='notyet'){
-    const k=pkey(p,V.k); if(a==='gotit'){S.learned[k]=1;delete S.review[k];}else{S.review[k]=1;}save();
+    const k=pkey(p,V.k); if(a==='gotit'){S.learned[k]=1;srsPass(k);}else{srsFail(k);}save();
     Rec.release();Rec.clear();
     if(V.k<p.phrases.length-1){V.k++;}else{V.step='talk';V.t=0;}
     return renderVisit();}
@@ -678,9 +757,10 @@ $('#v-visit').addEventListener('click',async e=>{
     const s=p.talk[V.t], ix=+b.dataset.ix, right=ix===s.you[0];
     if(right){const f=form(p.phrases[ix]);addMsg('you',[f[0],f[1],p.phrases[ix][2],p.phrases[ix][3]]);speak(f[0],.9,1);
       V.log.push(ix);V.t++;$('#sheet').innerHTML='';setTimeout(runTalk,900);}
-    else{b.classList.add('wrong');V.tries++;S.review[pkey(p,s.you[0])]=1;save();$('#hintTxt').textContent=V.tries>1?'Answer: '+form(p.phrases[s.you[0]])[0]:(s.hint||'Not quite. Try again.');}
+    else{b.classList.add('wrong');V.tries++;srsFail(pkey(p,s.you[0]));save();$('#hintTxt').textContent=V.tries>1?'Answer: '+form(p.phrases[s.you[0]])[0]:(s.hint||'Not quite. Try again.');}
     return;}
-  if(a==='finish'){S.done[p.id]=1;p.phrases.forEach((_,i)=>{const k=pkey(p,i);if(!S.review[k])S.learned[k]=1;});save();V.step='done';return renderVisit();}
+  if(a==='finish'){S.done[p.id]=1;p.phrases.forEach((_,i)=>{const k=pkey(p,i);if(!S.review[k]){S.learned[k]=1;if(!Array.isArray(S.srs[k]))srsPass(k);}});save();V.step='done';return renderVisit();}
+  if(a==='sharecard')return openShare(p,V.log.length?V.log[0]:0,b);
   if(a==='real'){S.stars[p.id]=(S.stars[p.id]||0)+1;save();toast('Shabbaas! '+p.name+' gets a star.');b.disabled=true;b.textContent='★ Star added';return;}
 });
 
@@ -689,26 +769,30 @@ $('#v-visit').addEventListener('click',async e=>{
    ====================================================================== */
 function allMet(){const out=[];PEOPLE.forEach(p=>{if(S.done[p.id]||p.phrases.some((_,i)=>S.learned[pkey(p,i)]))p.phrases.forEach((ph,i)=>out.push({p,ph,i,k:pkey(p,i)}));});return out;}
 function renderPractice(){
-  const met=allMet(), due=met.filter(o=>S.review[o.k]).length;
+  const met=allMet(), due=met.filter(o=>isDue(o.k)).length;
   $('#pracSub').textContent=met.length?`${met.length} phrases from your people${due?' · '+due+' need practice':''}`:'Meet your first neighbour to unlock practice.';
   $('#startReview').disabled=met.length<4;$('#startReview').style.opacity=met.length<4?.5:1;
   $('#bestTxt').textContent=S.best!=null?'Best score: '+S.best+'/10':'';
-  $('#phrasebook').innerHTML=met.length?met.map(o=>{const f=form(o.ph);return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
-    <button class="round" data-say="${esc(f[0])}" data-pitch="${o.p.pitch}" style="width:40px;height:40px;background:${S.review[o.k]?'var(--gold)':'var(--green)'};color:${S.review[o.k]?'var(--gold-ink)':'#fff'}" aria-label="Play">${PLAY}</button>
-    <div style="flex:1"><div class="d" lang="mr" style="font-size:18px;line-height:1.25">${esc(f[0])}</div><div class="small muted">${esc(f[1])} · ${esc(meaning(o.ph))}</div></div></div>`;}).join(''):'<p class="muted">Your phrases will appear here.</p>';
+  $('#phrasebook').innerHTML=met.length?met.map(o=>{const f=form(o.ph),due=isDue(o.k);return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
+    <button class="round" data-say="${esc(f[0])}" data-pitch="${o.p.pitch}" style="width:44px;height:44px;background:${due?'var(--gold)':'var(--green)'};color:${due?'var(--gold-ink)':'#fff'}" aria-label="Play${due?' (due for review)':''}">${PLAY}</button>
+    <div style="flex:1"><div class="d" lang="mr" style="font-size:18px;line-height:1.25">${esc(f[0])}</div><div class="small muted">${esc(f[1])} · ${esc(meaning(o.ph))}</div></div>
+    <button class="icon" data-card="${PEOPLE.indexOf(o.p)}:${o.i}" aria-label="Share ${esc(f[1])} as a picture" style="color:var(--green)">${SHARE}</button></div>`;}).join(''):'<p class="muted">Your phrases will appear here.</p>';
 }
-$('#phrasebook').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,.9,+b.dataset.pitch);});
+$('#phrasebook').addEventListener('click',e=>{
+  const c=e.target.closest('[data-card]');if(c){const [pi,ix]=c.dataset.card.split(':').map(Number);openShare(PEOPLE[pi],ix,c);return;}
+  const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,.9,+b.dataset.pitch);});
 $('#startReview').addEventListener('click',()=>startQuiz());
 $('#audioCheck').addEventListener('click',()=>{$('#audioInfo').textContent=audioCheck();});
 
 let Q=null;
-function startQuiz(){
+function startQuiz(mode){
   const met=allMet(); if(met.length<4){toast('Meet a neighbour first.');return;}
-  const due=shuffle(met.filter(o=>S.review[o.k])), rest=shuffle(met.filter(o=>!S.review[o.k]));
-  const pool=due.concat(rest).slice(0,10);
+  const due=shuffle(met.filter(o=>isDue(o.k))), rest=shuffle(met.filter(o=>!isDue(o.k)));
+  if(mode==='due'&&!due.length)mode=null;
+  const pool=(mode==='due'?due:due.concat(rest)).slice(0,10);
   Q={qs:pool.map((o,n)=>{const same=met.filter(x=>x.p===o.p&&x.k!==o.k),other=met.filter(x=>x.p!==o.p);
       const d=shuffle(same).slice(0,3);while(d.length<3&&other.length)d.push(other.splice(Math.floor(Math.random()*other.length),1)[0]);
-      return {o,type:n%3,opts:shuffle([o,...d])};}),i:0,score:0,ans:false};
+      return {o,type:n%3,opts:shuffle([o,...d])};}),i:0,score:0,ans:false,mode:mode||'mix',from:mode==='due'?'home':'practice'};
   renderQ();show('quiz');markDay();
 }
 function renderQ(){
@@ -723,13 +807,12 @@ function renderQ(){
 }
 $('#v-quiz').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!Q)return;const q=Q.qs[Q.i];
-  if(b.dataset.q==='close'){renderPractice();show('practice');return;}
+  if(b.dataset.q==='close'||b.dataset.q==='home'){quizExit();return;}
   if(b.dataset.q==='play'){speak(form(q.o.ph)[0],.9,q.o.p.pitch);return;}
   if(b.dataset.q==='next'){Q.i++;if(Q.i<Q.qs.length)renderQ();else finishQ();return;}
-  if(b.dataset.q==='home'){renderPractice();show('practice');return;}
   if(b.dataset.n===undefined||Q.ans)return;Q.ans=true;
   const pick=q.opts[+b.dataset.n],ok=pick.k===q.o.k;
-  if(ok){Q.score++;delete S.review[q.o.k];S.learned[q.o.k]=1;}else S.review[q.o.k]=1;save();
+  if(ok){Q.score++;S.learned[q.o.k]=1;srsPass(q.o.k);}else srsFail(q.o.k);save();
   document.querySelectorAll('#qopts .qopt').forEach((el,n)=>{if(q.opts[n].k===q.o.k)el.classList.add('right');else if(el===b)el.classList.add('wrong');});
   speak(form(q.o.ph)[0],.9,q.o.p.pitch);
   $('#qnext').innerHTML=`<div style="background:${ok?'var(--ok)':'var(--bad)'};color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
@@ -737,13 +820,202 @@ $('#v-quiz').addEventListener('click',e=>{
     <div style="font-size:14px">${esc(form(q.o.ph)[0])} (${esc(form(q.o.ph)[1])}) = ${esc(meaning(q.o.ph))}</div>
     <button class="btn" data-q="next" style="background:#fff;color:${ok?'var(--ok)':'var(--bad)'}">${Q.i+1<Q.qs.length?'Next':'See result'}</button></div>`;
 });
+function quizExit(){if(Q&&Q.from==='home'){renderHome();show('home');}else{renderPractice();show('practice');}}
 function finishQ(){
-  const n=Q.qs.length,s=Q.score;if(n===10&&(S.best==null||s>S.best)){S.best=s;save();}
+  const n=Q.qs.length,s=Q.score,rev=Q.mode==='due';if(!rev&&n===10&&(S.best==null||s>S.best)){S.best=s;save();}
+  const left=allMet().filter(o=>isDue(o.k)).length;
   $('#v-quiz').innerHTML=`<div class="pad" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center">
-    <div class="label">YOUR SCORE</div><div class="d" style="font-size:64px;line-height:1;color:var(--green)">${s}/${n}</div>
+    <div class="label">${rev?'DAILY REVIEW':'YOUR SCORE'}</div><div class="d" style="font-size:64px;line-height:1;color:var(--green)">${s}/${n}</div>
     <p style="margin:0">${s===n?'Ekdam chhaan! Perfect.':s>=n*.7?'Chhaan! Well done.':'Keep going. Roj thoda, a little every day.'}</p>
+    ${rev?`<p class="muted small" style="margin:0">${left?left+' still to review. Missed phrases come back today.':'Phrases you got right come back in 1, 3, then 7 days.'}</p>`:''}
     <button class="btn" data-q="home" style="margin-top:12px">Done</button></div>`;
 }
+
+/* ======================================================================
+   BACKUP & RESTORE: no server. The learner keeps a code (their saved
+   state, compressed and base64-encoded) and pastes it back to restore.
+   ====================================================================== */
+const b64e=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const b64d=str=>{str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const s=atob(str),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;};
+const pipeBytes=async(u8,ts)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ts)).arrayBuffer());
+async function makeCode(){
+  const json=new TextEncoder().encode(JSON.stringify(S));
+  if(window.CompressionStream){try{return 'PT2'+b64e(await pipeBytes(json,new CompressionStream('deflate-raw')));}catch(e){}}
+  return 'PT1'+b64e(json);
+}
+function cleanState(o){
+  const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  if(!isObj(o)||!isObj(o.setup))return null;
+  const su=o.setup;if(!['hi','en'].includes(su.lang)||!['m','f'].includes(su.gender))return null;
+  const okKey=k=>k.length<80&&/^[\w-]+(:\d+)?$/.test(k);
+  const num=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<1e7;
+  const map=(x,ok)=>{const r={};if(isObj(x))Object.keys(x).forEach(k=>{if(okKey(k)&&ok(x[k]))r[k]=x[k];});return r;};
+  const out={};
+  /* keep fields a newer version of the app may have added */
+  Object.keys(o).forEach(k=>{if(!['__proto__','constructor','prototype'].includes(k))out[k]=o[k];});
+  return Object.assign(out,{setup:Object.assign({},su),
+    learned:map(o.learned,num),review:map(o.review,num),done:map(o.done,num),stars:map(o.stars,num),
+    best:num(o.best)&&o.best<=10?Math.round(o.best):null,
+    days:Array.isArray(o.days)?o.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-400):[],
+    srs:map(o.srs,v=>Array.isArray(v)&&v.length===2&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<=4&&Number.isInteger(v[1])&&v[1]>=0)});
+}
+async function readCode(text){
+  const raw=String(text||''), cands=[];
+  (raw.match(/PT[12][A-Za-z0-9_-]+/g)||[]).forEach(c=>cands.push(c));
+  const flat=raw.replace(/\s+/g,'').match(/PT[12][A-Za-z0-9_-]+/); if(flat)cands.push(flat[0]); /* code broken over lines */
+  if(!raw.trim())throw new Error('Paste your backup code first.');
+  if(!cands.length)throw new Error('That isn\'t a Pontalk backup code. A backup code starts with "PT".');
+  let why='The code is incomplete or damaged. Copy the whole code and try again.';
+  for(const c of cands.sort((a,b)=>b.length-a.length)){
+    try{
+      let u8=b64d(c.slice(3));
+      if(c[2]==='2'){if(!window.DecompressionStream){why='This phone\'s browser is too old to open this code. Update it and try again.';continue;}
+        u8=await pipeBytes(u8,new DecompressionStream('deflate-raw'));}
+      const st=cleanState(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(u8)));
+      if(st)return st; why='This code doesn\'t contain any Pontalk progress.';
+    }catch(e){}
+  }
+  throw new Error(why);
+}
+function summary(st){
+  const d=Object.keys(st.done||{}).filter(k=>PEOPLE.some(p=>p.id===k)).length, l=Object.keys(st.learned||{}).length;
+  return `${d} of ${PEOPLE.length} people · ${l} phrase${l===1?'':'s'} learned`;
+}
+function mountRestore(el,onDone){
+  el.innerHTML=`<label class="label" for="${el.id}-in">PASTE YOUR BACKUP CODE</label>
+    <textarea id="${el.id}-in" class="code" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" style="margin-top:6px" placeholder="PT2…"></textarea>
+    <button class="btn" data-r="check" style="margin-top:10px">Restore</button>
+    <div class="rsmsg" role="status" aria-live="polite"></div>`;
+  const msg=el.querySelector('.rsmsg'), ta=el.querySelector('textarea');
+  let pending=null;
+  el.onclick=async e=>{
+    const b=e.target.closest('[data-r]');if(!b)return;
+    if(b.dataset.r==='check'){
+      msg.className='rsmsg';msg.textContent='Checking…';pending=null;
+      try{pending=await readCode(ta.value);}catch(err){msg.className='rsmsg err';msg.textContent=err.message;return;}
+      const has=S.setup&&(Object.keys(S.done).length||Object.keys(S.learned).length);
+      msg.innerHTML=`<div style="font-weight:700">Backup found: ${esc(summary(pending))}</div>
+        <div class="muted" style="margin:2px 0 10px">${has?'This replaces the progress on this phone ('+esc(summary(S))+').':'Your progress will be put back on this phone.'}</div>
+        <div class="row"><button class="btn plain" data-r="cancel">Cancel</button><button class="btn" data-r="ok">${has?'Replace my progress':'Yes, restore'}</button></div>`;
+      msg.querySelector('[data-r="ok"]').focus();
+      return;}
+    if(b.dataset.r==='cancel'){pending=null;msg.textContent='';ta.focus();return;}
+    if(b.dataset.r==='ok'&&pending){
+      S=pending;pending=null;srsMigrate();save();V=null;Q=null;
+      ta.value='';msg.textContent='';toast('Progress restored. Swaagat aahe!');onDone();}
+  };
+}
+function toggleBox(btn,box,onDone){
+  const open=box.hidden;box.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+  if(open){mountRestore(box,onDone);box.querySelector('textarea').focus();}
+}
+$('#setRestoreBtn').addEventListener('click',e=>toggleBox(e.currentTarget,$('#setRestore'),()=>{renderHome();show('home');}));
+$('#rsOpen').addEventListener('click',e=>toggleBox(e.currentTarget,$('#rsBox'),()=>{$('#rsBox').hidden=true;$('#rsOpen').setAttribute('aria-expanded','false');renderPractice();}));
+$('#bkMake').addEventListener('click',async()=>{
+  const code=await makeCode();$('#bkCode').value=code;$('#bkOut').hidden=false;
+  $('#bkShare').hidden=!navigator.share;$('#bkMake').textContent='Make a fresh backup code';
+  $('#bkCode').focus();$('#bkCode').select();
+});
+$('#bkCopy').addEventListener('click',async()=>{
+  const ta=$('#bkCode');let ok=false;
+  try{await navigator.clipboard.writeText(ta.value);ok=true;}catch(e){}
+  if(!ok){try{ta.focus();ta.select();ok=document.execCommand('copy');}catch(e){}}
+  toast(ok?'Backup code copied. Keep it somewhere safe.':'Select the code and copy it.');
+});
+$('#bkShare').addEventListener('click',async()=>{
+  try{await navigator.share({title:'Pontalk backup',text:'My Pontalk backup code. To restore: Pontalk → Practice → Restore from a code.\n\n'+$('#bkCode').value});}
+  catch(e){if(e&&e.name!=='AbortError')toast('Sharing didn\'t work. Use Copy instead.');}
+});
+
+/* ======================================================================
+   SHARE A PHRASE CARD: drawn on <canvas>, shared as a PNG (no network)
+   ====================================================================== */
+function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+function wrapText(x,text,maxW){
+  const words=String(text).split(/\s+/),lines=[];let cur='';
+  words.forEach(w=>{const t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w;}});
+  if(cur)lines.push(cur);return lines;
+}
+async function drawCard(p,ix){
+  const ph=p.phrases[ix],f=form(ph),FF='"Baloo 2","Noto Sans Devanagari",system-ui,sans-serif';
+  try{await Promise.all([document.fonts.load('700 100px "Baloo 2"',f[0]+' '+ph[3]),document.fonts.load('700 100px "Baloo 2"','Pontalk '+f[1]+' '+ph[2])]);await document.fonts.ready;}catch(e){}
+  const W=1080,H=1350,M=90,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.textBaseline='alphabetic';
+  x.fillStyle='#0F5257';x.fillRect(0,0,W,H);
+  x.globalAlpha=.45;x.fillStyle='#16707A';x.beginPath();x.arc(W-40,40,330,0,Math.PI*2);x.fill();x.globalAlpha=1;
+  /* logo + wordmark */
+  x.fillStyle='#0B3E42';rr(x,M,80,96,96,26);x.fill();
+  x.save();x.translate(M+4,84);x.scale(3.67,3.67);x.strokeStyle='#F2A541';x.lineWidth=2.4;x.lineCap='round';
+  x.beginPath();x.moveTo(3,17);x.lineTo(21,17);x.stroke();x.beginPath();x.arc(12,17,6,Math.PI,0);x.stroke();x.restore();
+  x.fillStyle='#FFFFFF';x.font='700 58px '+FF;x.fillText('Pontalk',M+120,148);
+  /* chip */
+  x.font='700 30px '+FF;const chip='MARATHI · मराठी',cw=x.measureText(chip).width+48;
+  x.fillStyle='#16707A';rr(x,M,250,cw,58,29);x.fill();x.fillStyle='#FFFFFF';x.fillText(chip,M+24,290);
+  /* text blocks, vertically centred between the chip and the footer */
+  const maxW=W-2*M;let size=150,mr;
+  do{x.font=`700 ${size}px ${FF}`;mr=wrapText(x,f[0],maxW);size-=6;}while((mr.length>3||mr.some(l=>x.measureText(l).width>maxW))&&size>64);
+  size+=6;
+  const blocks=[{lines:mr,font:`700 ${size}px ${FF}`,lh:size*1.18,color:'#FFFFFF',gap:16},
+    {lines:null,text:f[1],font:`700 58px ${FF}`,lh:70,color:'#F2A541',gap:44},
+    {bar:true,h:10,gap:40},
+    {lines:null,text:ph[2],font:`700 52px ${FF}`,lh:64,color:'#FFFFFF',gap:10},
+    {lines:null,text:ph[3],font:`700 48px ${FF}`,lh:62,color:'#CFE3E3',gap:0}];
+  let total=0;blocks.forEach(b=>{if(b.bar){total+=b.h+b.gap;return;}x.font=b.font;if(!b.lines)b.lines=wrapText(x,b.text,maxW);total+=b.lines.length*b.lh+b.gap;});
+  const top=340,bottom=H-210;let y=top+Math.max(0,(bottom-top-total)/2);
+  blocks.forEach(b=>{
+    if(b.bar){x.fillStyle='#F2A541';rr(x,M,y,140,b.h,5);x.fill();y+=b.h+b.gap;return;}
+    x.font=b.font;x.fillStyle=b.color;b.lines.forEach(l=>{x.fillText(l,M,y+b.lh*.78);y+=b.lh;});y+=b.gap;});
+  /* footer */
+  x.fillStyle='rgba(255,255,255,.18)';x.fillRect(M,H-200,maxW,2);
+  x.font='700 36px '+FF;x.fillStyle='#CFE3E3';
+  const foot=wrapText(x,'Learned with '+p.name+' · '+p.place,maxW-120)[0];x.fillText(foot,M,H-130);
+  x.font='700 30px '+FF;x.fillStyle='#F2A541';x.fillText('Speak everyday Marathi with Pontalk',M,H-82);
+  return c;
+}
+let SH={file:null,url:null,text:'',back:null};
+async function openShare(p,ix,from){
+  SH.back=from||document.activeElement;
+  const sh=$('#shareSheet'),img=$('#shImg'),note=$('#shNote');
+  $('#shClose').innerHTML=CLOSE;sh.hidden=false;img.removeAttribute('src');img.alt='';
+  $('#shShare').disabled=$('#shSave').disabled=true;note.textContent='Making your picture…';$('#shClose').focus();
+  try{
+    const c=await drawCard(p,ix),blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('no blob');
+    if(SH.url)URL.revokeObjectURL(SH.url);SH.url=URL.createObjectURL(blob);
+    const ph=p.phrases[ix],f=form(ph),slug=f[1].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'phrase';
+    SH.file=new File([blob],'pontalk-'+slug+'.png',{type:'image/png'});
+    SH.text=`${f[0]} (${f[1]}) = ${ph[2]}. I'm learning Marathi with Pontalk.`;
+    img.src=SH.url;img.alt=`Picture card: ${f[0]}, said "${f[1]}", means "${ph[2]}"`;
+    let canFiles=false;try{canFiles=!!(navigator.canShare&&navigator.canShare({files:[SH.file]}));}catch(e){}
+    $('#shShare').hidden=!canFiles;$('#shSave').className=canFiles?'btn ghost':'btn';
+    $('#shShare').disabled=$('#shSave').disabled=false;
+    note.textContent=canFiles?'':(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?'Tap Save picture, or press and hold the picture to save it.':'Save the picture, then share it from your gallery.';
+    (canFiles?$('#shShare'):$('#shSave')).focus();
+  }catch(e){note.textContent='Couldn\'t make the picture on this phone.';}
+}
+function closeShare(){
+  $('#shareSheet').hidden=true;if(SH.url){URL.revokeObjectURL(SH.url);SH.url=null;}SH.file=null;$('#shImg').removeAttribute('src');
+  if(SH.back&&document.contains(SH.back))try{SH.back.focus();}catch(e){}
+}
+function savePicture(){
+  if(!SH.url)return;const a=document.createElement('a');a.href=SH.url;a.download=SH.file.name;document.body.appendChild(a);a.click();a.remove();
+  toast('Picture saved.');
+}
+$('#shClose').addEventListener('click',closeShare);
+$('#shSave').addEventListener('click',savePicture);
+$('#shShare').addEventListener('click',async()=>{
+  if(!SH.file)return;
+  try{await navigator.share({files:[SH.file],title:'Pontalk',text:SH.text});}
+  catch(e){if(e&&e.name==='AbortError')return;savePicture();}
+});
+$('#shareSheet').addEventListener('click',e=>{if(e.target.id==='shareSheet')closeShare();});
+document.addEventListener('keydown',e=>{
+  const sh=$('#shareSheet');if(sh.hidden)return;
+  if(e.key==='Escape'){closeShare();return;}
+  if(e.key==='Tab'){const f=[...sh.querySelectorAll('button')].filter(b=>!b.hidden&&!b.disabled);if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+});
 
 /* ======================================================================
    START
