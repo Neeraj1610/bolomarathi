@@ -1,4 +1,4 @@
-const CACHE = 'pt-v7';
+const CACHE = 'pt-v8';
 const ASSETS = ['./', './index.html', './privacy.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
 /* Recorded audio (audio/*.mp3) is not pre-cached: each file is cached the first time it plays. */
