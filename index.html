@@ -174,7 +174,7 @@ nav.tabs svg{width:23px;height:23px}
     <details class="basics"><summary>तुम्ही, the respectful "you"</summary><p>Use तुम्ही (tumhi) with elders, shopkeepers and strangers. तू (tu) is only for close friends and children. Pontalk uses तुम्ही everywhere.</p></details>
     <details class="basics"><summary>आहे is everywhere</summary><p>आहे (aahe) means "is / am". ठीक आहे = it's fine. खूप महाग आहे = it's very expensive.</p></details>
     <details class="basics"><summary>Questions end with का?</summary><p>Add का? (kaa) to the end to ask yes/no: पाणी आहे (there is water) → पाणी आहे का? (is there water?).</p></details>
-    <details class="basics"><summary>No sound? Better audio</summary><p>Pontalk uses your phone's built-in voice. <button class="btn ghost" id="audioCheck" style="min-height:42px;font-size:15px;margin:6px 0">Test audio</button><span class="small" id="audioInfo" style="display:block;color:var(--muted)"></span><b>iPhone:</b> turn off silent mode (the switch or Action button) and turn the volume up. iPhones have no Marathi voice yet, so a Hindi voice reads the phrases. <b>Android:</b> for the right accent, install Marathi: Settings → search "Text-to-speech" → Google → Install voice data → Marathi.</p></details>
+    <details class="basics"><summary>No sound? Better audio</summary><p>Pontalk uses your phone's built-in voice. <button class="btn ghost" id="audioCheck" style="min-height:42px;font-size:15px;margin:6px 0">Test audio</button><span class="small" id="audioInfo" style="display:block;color:var(--muted)"></span><b>iPhone:</b> turn off silent mode (the switch or Action button) and turn the volume up. iPhones have no Marathi voice yet, so a Hindi voice reads the phrases. On some iPhones the phone voice stays silent in silent mode; your own recordings still play. <b>Android:</b> for the right accent, install Marathi: Settings → search "Text-to-speech" → Google → Install voice data → Marathi.</p></details>
     <p class="muted small" style="margin:14px 0 0">Pontalk works offline and collects no data. Recordings stay on your phone and are deleted when you leave the screen. <a href="privacy.html">Privacy policy</a></p>
   </div>
 </section>
@@ -420,8 +420,12 @@ let voice=null,warned=false,lastErr='';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function pickVoice(){if(!('speechSynthesis' in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^mr/i.test(v.lang))||vs.find(v=>/^hi/i.test(v.lang))||null;}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+/* iPhone (Safari 16.4+): ask for "playback" audio so sound can play with the silent switch on. Best effort. */
+function audioMode(t){try{if(navigator.audioSession)navigator.audioSession.type=t;}catch(e){}}
+audioMode('playback');
 function speak(text,rate,pitch){
   if(!('speechSynthesis' in window)){toast('Audio is not supported on this phone.');return;}
+  audioMode('playback');
   const ss=window.speechSynthesis;
   if(!voice)pickVoice();
   const u=new SpeechSynthesisUtterance(String(text).replace(/_+/g,''));
@@ -454,6 +458,7 @@ function audioCheck(){
 const Rec={stream:null,mr:null,chunks:[],url:null,audio:null,
   async start(){
     if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording is not supported on this phone.');return false;}
+    audioMode('play-and-record');
     try{this.stream=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){toast('Microphone permission is needed to record.');return false;}
     this.chunks=[];this.mr=new MediaRecorder(this.stream);
     this.mr.ondataavailable=e=>{if(e.data.size)this.chunks.push(e.data);};
@@ -469,7 +474,7 @@ const Rec={stream:null,mr:null,chunks:[],url:null,audio:null,
     if(this.audio.src!==this.url){this.audio.src=this.url;this.audio.load();}
     this.audio.currentTime=0;
     this.audio.play().catch(()=>toast('Could not play your recording.'));},
-  release(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}},
+  release(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}audioMode('playback');},
   clear(){if(this.audio){try{this.audio.pause();}catch(e){}this.audio.removeAttribute('src');}if(this.url){URL.revokeObjectURL(this.url);this.url=null;}}
 };
 
