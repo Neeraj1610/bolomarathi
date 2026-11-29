@@ -1,10 +1,10 @@
-# Bola Marathi — Publishing Guide
+# Pontalk — Publishing Guide
 
 Estimated total time: about 1 hour of your effort, plus Google's mandatory 14-day closed test.
 
 ---
 
-This guide assumes PayTest Kit already lives in your `Neeraj1610.github.io` repository. Bola Marathi gets its own repository and shares that site's verification file. (If Bola Marathi is your first app, follow the PayTest Kit guide's Steps 1–2 instead, using this folder.)
+This guide assumes PayTest Kit already lives in your `Neeraj1610.github.io` repository. Pontalk gets its own repository and shares that site's verification file. (If Pontalk is your first app, follow the PayTest Kit guide's Steps 1–2 instead, using this folder.)
 
 ## Step 1 — Put the app online (free, about 10 minutes)
 
@@ -21,11 +21,11 @@ This guide assumes PayTest Kit already lives in your `Neeraj1610.github.io` repo
 1. Go to **pwabuilder.com** and enter the app URL from Step 1.
 2. Click **Package for stores → Android → Generate package**, with these settings:
    - Package ID: `io.github.neeraj1610.bolomarathi` (lowercase only)
-   - App name: `Bola Marathi`
+   - App name: `Pontalk`
    - Signing key: **Create new** (a separate key from PayTest Kit)
 3. Download the zip. It contains the `.aab` file, the **signing key and its passwords** (back these up in two safe places; losing them means you can never update the app), and an `assetlinks.json`.
-4. Android only reads the verification file from the root of your site, so it must go into your existing **`Neeraj1610.github.io`** repository, not the `bolomarathi` one. Open `.well-known/assetlinks.json` there. It is a list in square brackets `[ ... ]` holding PayTest Kit's entry. Add a comma after that entry and paste in the entry from Bola Marathi's `assetlinks.json` (the part between its outer square brackets). The result is one list with two entries.
-5. **After your first upload to Play Console (Step 4):** Google re-signs the app with its own key. Go to **Play Console → Bola Marathi → Test and release → App integrity → App signing**, copy the Digital Asset Links entry shown there, and use it in place of the Bola Marathi entry you added. Otherwise the app shows a browser address bar when installed from the Play Store.
+4. Android only reads the verification file from the root of your site, so it must go into your existing **`Neeraj1610.github.io`** repository, not the `bolomarathi` one. Open `.well-known/assetlinks.json` there. It is a list in square brackets `[ ... ]` holding PayTest Kit's entry. Add a comma after that entry and paste in the entry from Pontalk's `assetlinks.json` (the part between its outer square brackets). The result is one list with two entries.
+5. **After your first upload to Play Console (Step 4):** Google re-signs the app with its own key. Go to **Play Console → Pontalk → Test and release → App integrity → App signing**, copy the Digital Asset Links entry shown there, and use it in place of the Pontalk entry you added. Otherwise the app shows a browser address bar when installed from the Play Store.
 
 ## Step 3 — Developer account
 
@@ -33,15 +33,15 @@ Use the same Google Play developer account as PayTest Kit. There is no new fee.
 
 ## Step 4 — Run the 12-tester closed test (14 days)
 
-The 12-tester rule applies to each new app on a personal account, so Bola Marathi needs its own closed test. The same testers can join both apps.
+The 12-tester rule applies to each new app on a personal account, so Pontalk needs its own closed test. The same testers can join both apps.
 
 
-1. In Play Console: **Create app** → name `Bola Marathi`, App, Free.
+1. In Play Console: **Create app** → name `Pontalk`, App, Free.
 2. Go to **Testing → Closed testing → Create track**, upload the `.aab`, and add testers by email. Invite **15–20 people**, not exactly 12: you need at least 12 to stay opted in for 14 days in a row.
 3. Send testers the opt-in link and ask them to install the app and open it a few times during the 14 days.
 4. Message to send testers (copy-paste):
 
-> Hi! I've built a small Android app called Bola Marathi that teaches everyday spoken Marathi. Google requires 12 testers for 14 days before it can go public. Could you help? 1) Open this link and tap "Become a tester": [OPT-IN LINK] 2) Install the app from Play Store 3) Open it a few times over the next two weeks and please don't uninstall it until I confirm. Thanks a lot!
+> Hi! I've built a small Android app called Pontalk that teaches everyday spoken Marathi. Google requires 12 testers for 14 days before it can go public. Could you help? 1) Open this link and tap "Become a tester": [OPT-IN LINK] 2) Install the app from Play Store 3) Open it a few times over the next two weeks and please don't uninstall it until I confirm. Thanks a lot!
 
 5. After 14 days, go to **Dashboard → Apply for production** and answer Google's questions about your testing. Approval usually takes a few days.
 
@@ -49,7 +49,7 @@ The 12-tester rule applies to each new app on a personal account, so Bola Marath
 
 **App name** (30 chars max)
 ```
-Bola Marathi: Learn Marathi
+Pontalk: Learn to Speak Marathi
 ```
 
 **Short description** (80 chars max)
@@ -59,7 +59,7 @@ Speak everyday Marathi with audio, easy pronunciation and Hindi/English meanings
 
 **Full description**
 ```
-New to Pune, Mumbai or Maharashtra? Bola Marathi (बोला मराठी) teaches you the Marathi you actually need, one phrase at a time.
+New to Pune, Mumbai or Maharashtra? Pontalk teaches you the Marathi you actually need, one phrase at a time.
 
 LEARN REAL EVERYDAY PHRASES
 • 8 lessons, 80 phrases: greetings, introducing yourself, questions, numbers, shopping, autos and directions, food, and polite phrases
