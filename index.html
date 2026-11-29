@@ -426,6 +426,7 @@ audioMode('playback');
 function speak(text,rate,pitch){
   if(!('speechSynthesis' in window)){toast('Audio is not supported on this phone.');return;}
   audioMode('playback');
+  Clip.stop();
   const ss=window.speechSynthesis;
   if(!voice)pickVoice();
   const u=new SpeechSynthesisUtterance(String(text).replace(/_+/g,''));
@@ -445,6 +446,48 @@ function speak(text,rate,pitch){
   if(IOS)setTimeout(()=>{if(!started&&!ss.speaking&&!ss.pending){ss.speak(u);}},350);
   if(!mr&&!warned){warned=true;toast('No Marathi voice on this phone, so a Hindi voice is reading.');}
 }
+/* ---- Recorded audio (optional) ----
+   If audio/<file>.mp3 exists it is played instead of the phone's voice:
+   phrases <personId>-p<index>[-f], conversation lines <personId>-t<stepIndex>.
+   Missing files fall back silently to speak(). Files are fetched as blobs (through
+   the service worker, which caches them for offline use) and played on ONE reused
+   <audio> element, which on iPhone also plays with the silent switch on. */
+const Clip={el:null,missing:new Set(),urls:new Map(),loading:new Map(),
+  get(f){ /* resolves to a blob URL, or null if the file is missing */
+    if(this.urls.has(f))return Promise.resolve(this.urls.get(f));
+    if(this.missing.has(f))return Promise.resolve(null);
+    if(this.loading.has(f))return this.loading.get(f);
+    const pr=fetch('audio/'+f+'.mp3').then(r=>{if(!r.ok||/text\/html/i.test(r.headers.get('content-type')||''))throw 0;return r.blob();})
+      .then(b=>{const u=URL.createObjectURL(b);this.urls.set(f,u);return u;})
+      .catch(()=>{this.missing.add(f);return null;})
+      .finally(()=>this.loading.delete(f));
+    this.loading.set(f,pr);return pr;},
+  prefetch(files){files.forEach(f=>{if(f)this.get(f);});},
+  stop(){if(this.el){try{this.el.pause();}catch(e){}}},
+  play(u,slow){
+    if(!this.el){this.el=document.createElement('audio');this.el.preload='auto';}
+    const a=this.el;
+    try{a.pause();}catch(e){}
+    if(a.src!==u)a.src=u;
+    a.currentTime=0;
+    a.preservesPitch=a.webkitPreservesPitch=a.mozPreservesPitch=true;
+    a.defaultPlaybackRate=a.playbackRate=slow?.7:1;
+    return a.play();}
+};
+function phraseFile(p,i){return p.id+'-p'+i+(female()&&p.phrases[i][5]?'-f':'');}
+function talkFile(p,j){return p.id+'-t'+j;}
+function personFiles(p){return p.phrases.map((_,i)=>phraseFile(p,i)).concat(p.talk.map((s,j)=>s.them?talkFile(p,j):null));}
+/* Play the recording for `file` if there is one, otherwise speak `text` with the phone's voice. */
+function say(file,text,rate,pitch,slow){
+  Clip.stop();
+  const tts=()=>speak(text,slow?.55:rate,pitch);
+  if(!file||Clip.missing.has(file))return tts();
+  const go=u=>{const ss=window.speechSynthesis;if(ss&&(ss.speaking||ss.pending))ss.cancel();audioMode('playback');Clip.play(u,slow).catch(e=>{if(!(e&&e.name==='AbortError'))tts();});};
+  /* known file: play inside this tap (iPhone needs that) */
+  if(Clip.urls.has(file))return go(Clip.urls.get(file));
+  Clip.get(file).then(u=>u?go(u):tts());
+}
+function stopSound(){Clip.stop();if('speechSynthesis' in window)speechSynthesis.cancel();}
 function audioCheck(){
   const vs=('speechSynthesis' in window)?speechSynthesis.getVoices():[];
   const mr=vs.filter(v=>/^mr/i.test(v.lang)).map(v=>v.name), hi=vs.filter(v=>/^hi/i.test(v.lang)).map(v=>v.name);
@@ -556,8 +599,8 @@ $('#peopleGrid').addEventListener('click',e=>{const b=e.target.closest('button.p
    VISIT: intro → learn (each phrase) → talk → done
    ====================================================================== */
 let V=null;
-function openVisit(i){Rec.clear();V={i,p:PEOPLE[i],step:'intro',k:0,t:0,log:[],tries:0,spoken:-1};renderVisit();show('visit');markDay();}
-function closeVisit(){Rec.release();Rec.clear();speechSynthesis&&speechSynthesis.cancel();renderHome();show('home');}
+function openVisit(i){Rec.clear();Clip.prefetch(personFiles(PEOPLE[i]));V={i,p:PEOPLE[i],step:'intro',k:0,t:0,log:[],tries:0,spoken:-1};renderVisit();show('visit');markDay();}
+function closeVisit(){Rec.release();Rec.clear();stopSound();renderHome();show('home');}
 function visitHead(pct,label){return `<div class="top" style="display:flex;align-items:center;gap:10px">
   <button class="icon" data-a="close" aria-label="Close">${CLOSE}</button><div class="bar"><i style="width:${pct}%"></i></div>
   <div class="small muted" style="font-weight:700">${label}</div></div>`;}
@@ -602,7 +645,7 @@ function renderVisit(){
         <div class="d" style="text-align:center;font-size:16px">Did you sound like ${esc(p.name.split(' ')[0])}?</div>
         <div class="row"><button class="btn plain" data-a="notyet">Not yet</button><button class="btn" data-a="gotit">Yes, got it</button></div></div>
     </div>`;
-    if(V.spoken!==V.k){V.spoken=V.k;speak(f[0],.9,p.pitch);}
+    if(V.spoken!==V.k){V.spoken=V.k;say(phraseFile(p,V.k),f[0],.9,p.pitch);}
   }
   else if(V.step==='talk'){
     el.innerHTML=`<div style="background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:10px">
@@ -640,7 +683,7 @@ function runTalk(){
   if(s.you){renderChoices(s);return;}
   let wait=700;
   if(s.note){$('#chat').insertAdjacentHTML('beforeend',`<div class="note">${esc(s.note)}</div>`);$('#chat').lastElementChild.scrollIntoView({behavior:'smooth',block:'end'});wait=1100;}
-  if(s.them){addMsg('them',s.them);speak(s.them[0],s.rate||.9,p.pitch);wait=Math.min(4200,900+s.them[0].length*90/(s.rate||.9));}
+  if(s.them){addMsg('them',s.them);say(talkFile(p,V.t),s.them[0],s.rate||.9,p.pitch);wait=Math.min(4200,900+s.them[0].length*90/(s.rate||.9));}
   V.t++;
   setTimeout(()=>{if(V===my&&V.step==='talk')runTalk();},wait);
 }
@@ -658,13 +701,13 @@ $('#v-visit').addEventListener('click',async e=>{
   if(a==='close')return closeVisit();
   if(a==='learn'){V.step='learn';V.k=0;return renderVisit();}
   if(a==='talk'){V.step='talk';V.t=0;return renderVisit();}
-  if(a==='say')return speak(form(p.phrases[V.k])[0],.9,p.pitch);
-  if(a==='slow')return speak(form(p.phrases[V.k])[0],.55,p.pitch);
+  if(a==='say')return say(phraseFile(p,V.k),form(p.phrases[V.k])[0],.9,p.pitch);
+  if(a==='slow')return say(phraseFile(p,V.k),form(p.phrases[V.k])[0],.55,p.pitch,true);
   if(a==='mine')return Rec.play();
   if(a==='rec'){
     const btn=$('#recBtn');
     if(btn.classList.contains('live')){await Rec.stop();return renderVisit();}
-    speechSynthesis&&speechSynthesis.cancel();
+    stopSound();
     if(await Rec.start()){btn.classList.add('live');$('#recTxt').textContent='Recording… tap to stop';}
     return;}
   if(a==='gotit'||a==='notyet'){
@@ -673,10 +716,10 @@ $('#v-visit').addEventListener('click',async e=>{
     if(V.k<p.phrases.length-1){V.k++;}else{V.step='talk';V.t=0;}
     return renderVisit();}
   if(a==='hint'){const s=p.talk[V.t];$('#hintTxt').textContent=s.hint||'';return;}
-  if(a==='replay'){for(let j=V.t-1;j>=0;j--){if(p.talk[j].them){speak(p.talk[j].them[0],p.talk[j].rate||.9,p.pitch);break;}}return;}
+  if(a==='replay'){for(let j=V.t-1;j>=0;j--){if(p.talk[j].them){say(talkFile(p,j),p.talk[j].them[0],p.talk[j].rate||.9,p.pitch);break;}}return;}
   if(b.classList.contains('choice')){
     const s=p.talk[V.t], ix=+b.dataset.ix, right=ix===s.you[0];
-    if(right){const f=form(p.phrases[ix]);addMsg('you',[f[0],f[1],p.phrases[ix][2],p.phrases[ix][3]]);speak(f[0],.9,1);
+    if(right){const f=form(p.phrases[ix]);addMsg('you',[f[0],f[1],p.phrases[ix][2],p.phrases[ix][3]]);say(phraseFile(p,ix),f[0],.9,1);
       V.log.push(ix);V.t++;$('#sheet').innerHTML='';setTimeout(runTalk,900);}
     else{b.classList.add('wrong');V.tries++;S.review[pkey(p,s.you[0])]=1;save();$('#hintTxt').textContent=V.tries>1?'Answer: '+form(p.phrases[s.you[0]])[0]:(s.hint||'Not quite. Try again.');}
     return;}
@@ -690,14 +733,15 @@ $('#v-visit').addEventListener('click',async e=>{
 function allMet(){const out=[];PEOPLE.forEach(p=>{if(S.done[p.id]||p.phrases.some((_,i)=>S.learned[pkey(p,i)]))p.phrases.forEach((ph,i)=>out.push({p,ph,i,k:pkey(p,i)}));});return out;}
 function renderPractice(){
   const met=allMet(), due=met.filter(o=>S.review[o.k]).length;
+  Clip.prefetch(met.map(o=>phraseFile(o.p,o.i)));
   $('#pracSub').textContent=met.length?`${met.length} phrases from your people${due?' · '+due+' need practice':''}`:'Meet your first neighbour to unlock practice.';
   $('#startReview').disabled=met.length<4;$('#startReview').style.opacity=met.length<4?.5:1;
   $('#bestTxt').textContent=S.best!=null?'Best score: '+S.best+'/10':'';
   $('#phrasebook').innerHTML=met.length?met.map(o=>{const f=form(o.ph);return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
-    <button class="round" data-say="${esc(f[0])}" data-pitch="${o.p.pitch}" style="width:40px;height:40px;background:${S.review[o.k]?'var(--gold)':'var(--green)'};color:${S.review[o.k]?'var(--gold-ink)':'#fff'}" aria-label="Play">${PLAY}</button>
+    <button class="round" data-say="${esc(f[0])}" data-file="${esc(phraseFile(o.p,o.i))}" data-pitch="${o.p.pitch}" style="width:40px;height:40px;background:${S.review[o.k]?'var(--gold)':'var(--green)'};color:${S.review[o.k]?'var(--gold-ink)':'#fff'}" aria-label="Play">${PLAY}</button>
     <div style="flex:1"><div class="d" lang="mr" style="font-size:18px;line-height:1.25">${esc(f[0])}</div><div class="small muted">${esc(f[1])} · ${esc(meaning(o.ph))}</div></div></div>`;}).join(''):'<p class="muted">Your phrases will appear here.</p>';
 }
-$('#phrasebook').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,.9,+b.dataset.pitch);});
+$('#phrasebook').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.file,b.dataset.say,.9,+b.dataset.pitch);});
 $('#startReview').addEventListener('click',()=>startQuiz());
 $('#audioCheck').addEventListener('click',()=>{$('#audioInfo').textContent=audioCheck();});
 
@@ -719,19 +763,19 @@ function renderQ(){
   const opts=q.opts.map((x,n)=>{const g=form(x.ph);return q.type===0?`<button class="qopt" data-n="${n}"><span class="d mr" lang="mr">${esc(g[0])}</span><small>${esc(g[1])}</small></button>`:`<button class="qopt" data-n="${n}">${esc(meaning(x.ph))}</button>`;}).join('');
   el.innerHTML=`<div class="top" style="display:flex;align-items:center;gap:10px"><button class="icon" data-q="close" aria-label="Close">${CLOSE}</button><div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><div class="small muted" style="font-weight:700">${Q.i+1} / ${Q.qs.length}</div></div>
     <div class="pad" style="display:flex;flex-direction:column;gap:12px;margin-top:18px;flex:1"><div class="card" style="padding:20px;text-align:center">${head}</div><div style="display:flex;flex-direction:column;gap:10px" id="qopts">${opts}</div><div id="qnext" style="margin-top:auto;padding-bottom:24px"></div></div>`;
-  Q.ans=false; if(q.type===2)speak(f[0],.9,o.p.pitch);
+  Q.ans=false; if(q.type===2)say(phraseFile(o.p,o.i),f[0],.9,o.p.pitch);
 }
 $('#v-quiz').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!Q)return;const q=Q.qs[Q.i];
   if(b.dataset.q==='close'){renderPractice();show('practice');return;}
-  if(b.dataset.q==='play'){speak(form(q.o.ph)[0],.9,q.o.p.pitch);return;}
+  if(b.dataset.q==='play'){say(phraseFile(q.o.p,q.o.i),form(q.o.ph)[0],.9,q.o.p.pitch);return;}
   if(b.dataset.q==='next'){Q.i++;if(Q.i<Q.qs.length)renderQ();else finishQ();return;}
   if(b.dataset.q==='home'){renderPractice();show('practice');return;}
   if(b.dataset.n===undefined||Q.ans)return;Q.ans=true;
   const pick=q.opts[+b.dataset.n],ok=pick.k===q.o.k;
   if(ok){Q.score++;delete S.review[q.o.k];S.learned[q.o.k]=1;}else S.review[q.o.k]=1;save();
   document.querySelectorAll('#qopts .qopt').forEach((el,n)=>{if(q.opts[n].k===q.o.k)el.classList.add('right');else if(el===b)el.classList.add('wrong');});
-  speak(form(q.o.ph)[0],.9,q.o.p.pitch);
+  say(phraseFile(q.o.p,q.o.i),form(q.o.ph)[0],.9,q.o.p.pitch);
   $('#qnext').innerHTML=`<div style="background:${ok?'var(--ok)':'var(--bad)'};color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
     <div class="d" style="font-size:22px">${ok?'<span lang="mr">बरोबर!</span> Correct!':'Not quite'}</div>
     <div style="font-size:14px">${esc(form(q.o.ph)[0])} (${esc(form(q.o.ph)[1])}) = ${esc(meaning(q.o.ph))}</div>
