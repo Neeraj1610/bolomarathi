@@ -1,0 +1,75 @@
+"""Reusable user journeys used by several test modules."""
+import re
+
+
+def said(text):
+    """What speak() actually sends: the app strips the ___ name gaps."""
+    return re.sub(r"_+", "", text)
+
+from people_data import form
+
+
+def seed_until(people, index, gender="m", lang="en", **extra):
+    """State where every person before `index` is done, so PEOPLE[index] is next."""
+    state = {"setup": {"lang": lang, "gender": gender}, "learned": {}, "review": {},
+             "done": {p["id"]: 1 for p in people[:index]}, "stars": {}, "best": None, "days": []}
+    state.update(extra)
+    return state
+
+
+def learn_all(app, person, female, verdicts=None):
+    """On the visit intro screen: tap Learn, then step through every phrase, checking
+    counter, text, pronunciation and auto-play. verdicts[i] = 'gotit' | 'notyet'."""
+    pg = app.page
+    pg.click('#v-visit [data-a="learn"]')
+    n = len(person["phrases"])
+    for k, ph in enumerate(person["phrases"]):
+        f = form(ph, female)
+        pg.wait_for_selector(f'#v-visit .top .small:text-is("{k + 1} / {n}")')
+        assert pg.inner_text("#v-visit .phrase .mr") == f[0], f"{person['id']} phrase {k}: wrong Marathi shown"
+        assert pg.inner_text("#v-visit .phrase .ro") == f[1], f"{person['id']} phrase {k}: wrong pronunciation"
+        assert app.spoken()[-1] == said(f[0]), f"{person['id']} phrase {k}: phrase was not auto-played"
+        if len(ph) > 4 and ph[4]:
+            assert ph[4] in pg.inner_text("#v-visit"), f"{person['id']} phrase {k}: tip not shown"
+        v = (verdicts or {}).get(k, "gotit")
+        pg.click(f'#v-visit [data-a="{v}"]')
+    pg.wait_for_selector("#chat")
+
+
+def complete_talk(app, person, female, wrong_first=True):
+    """Play the conversation to the end. For each 'you' step optionally answer wrong
+    first (checking the hint and the 'Answer:' reveal), then answer right."""
+    pg, talk = app.page, person["talk"]
+    them_n = you_n = note_n = 0
+    for t, step in enumerate(talk):
+        if "them" in step:
+            them_n += 1
+            app.pump_until(f"document.querySelectorAll('#chat .msg.them').length >= {them_n}")
+            assert pg.locator("#chat .msg.them .mr").nth(them_n - 1).inner_text() == step["them"][0]
+        elif "note" in step:
+            note_n += 1
+            app.pump_until(f"document.querySelectorAll('#chat .note').length >= {note_n}")
+        elif "you" in step:
+            you = step["you"]
+            app.pump_until(f"document.querySelectorAll('#sheet .choice').length === {len(you)}")
+            shown = sorted(int(x) for x in pg.eval_on_selector_all("#sheet .choice", "els => els.map(e => e.dataset.ix)"))
+            assert shown == sorted(you), f"{person['id']} talk[{t}]: options {shown} != {sorted(you)}"
+            for ix in you:  # each option shows the learner's own form
+                btn = pg.locator(f'#sheet .choice[data-ix="{ix}"]')
+                assert btn.locator(".mr").inner_text() == form(person["phrases"][ix], female)[0]
+            if wrong_first:
+                pg.click('#sheet [data-a="hint"]')
+                assert pg.inner_text("#hintTxt") == step["hint"]
+                wrong = [ix for ix in you if ix != you[0]]
+                pg.click(f'#sheet .choice[data-ix="{wrong[0]}"]')
+                assert "wrong" in pg.get_attribute(f'#sheet .choice[data-ix="{wrong[0]}"]', "class")
+                assert pg.inner_text("#hintTxt") == step["hint"]
+                assert app.state()["review"].get(f"{person['id']}:{you[0]}") == 1, "wrong answer must mark the phrase for review"
+                if len(wrong) > 1:
+                    pg.click(f'#sheet .choice[data-ix="{wrong[1]}"]')
+                    assert pg.inner_text("#hintTxt") == "Answer: " + form(person["phrases"][you[0]], female)[0]
+            pg.click(f'#sheet .choice[data-ix="{you[0]}"]')
+            you_n += 1
+            app.pump_until(f"document.querySelectorAll('#chat .msg.you').length >= {you_n}")
+            assert pg.locator("#chat .msg.you .mr").nth(you_n - 1).inner_text() == form(person["phrases"][you[0]], female)[0]
+    app.pump_until("!!document.querySelector('#sheet [data-a=\"finish\"]')")
