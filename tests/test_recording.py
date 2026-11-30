@@ -94,7 +94,33 @@ def test_mic_permission_denied_shows_message(browser, base_url, people):
         pg.reload()
         pg.click("#heroGo"); pg.click('#v-visit [data-a="learn"]')
         pg.click("#recBtn", force=True)  # pulsing while live
-        pg.wait_for_function("document.querySelector('#toast').textContent === 'Microphone permission is needed to record.'")
+        pg.wait_for_function("document.querySelector('#toast').textContent === 'Allow the microphone to record yourself, or just skip this step.'")
         assert pg.locator("#recBtn.live").count() == 0
+    finally:
+        ctx.close()
+
+
+def test_closing_during_mic_prompt_leaves_mic_off(browser, base_url, people):
+    """O6: the permission prompt answers after the visit closed: the mic must be switched off."""
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    ctx.add_init_script("""
+      window.__streams = [];
+      navigator.mediaDevices.getUserMedia = () => new Promise(res => { window.__grant = () => {
+        const ac = new AudioContext(); const d = ac.createMediaStreamDestination();
+        const o = ac.createOscillator(); o.connect(d); o.start();
+        window.__streams.push(d.stream); res(d.stream); }; });
+    """)
+    pg = ctx.new_page()
+    try:
+        pg.goto(base_url + "index.html")
+        pg.evaluate("localStorage.setItem('pontalk_v2', JSON.stringify({setup:{lang:'en',gender:'m'}}))")
+        pg.reload()
+        pg.click("#heroGo"); pg.click('#v-visit [data-a="learn"]')
+        pg.click("#recBtn", force=True)        # prompt is "open"
+        pg.click('#v-visit [data-a="close"]')   # learner leaves before answering
+        pg.evaluate("window.__grant()")         # ...then the prompt is accepted
+        pg.wait_for_function("window.__streams.length === 1")
+        time.sleep(0.2)
+        assert pg.evaluate("window.__streams[0].getTracks().every(t => t.readyState === 'ended')")
     finally:
         ctx.close()
