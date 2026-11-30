@@ -107,6 +107,8 @@ nav.tabs button.on{color:var(--green)}
 nav.tabs svg{width:23px;height:23px}
 .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90%;text-align:center}
 .toast.show{opacity:1}
+.upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10;display:none;background:var(--green);color:#fff;border:2px solid var(--gold);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:700;min-height:44px;max-width:92%;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.upd.show{display:block}
 /* daily review card */
 .revcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;min-height:64px;border:2px solid var(--gold);background:var(--gold-soft);color:var(--ink);text-align:left}
 .revdot{flex:none;min-width:40px;height:40px;border-radius:20px;padding:0 8px;background:var(--gold);color:var(--gold-ink);display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;font-size:19px}
@@ -215,7 +217,7 @@ button:disabled{cursor:default}
     <details class="basics"><summary>आहे is everywhere</summary><p>आहे (aahe) means "is / am". ठीक आहे = it's fine. खूप महाग आहे = it's very expensive.</p></details>
     <details class="basics"><summary>Questions end with का?</summary><p>Add का? (kaa) to the end to ask yes/no: पाणी आहे (there is water) → पाणी आहे का? (is there water?).</p></details>
     <details class="basics"><summary>No sound? Better audio</summary><p>Pontalk uses your phone's built-in voice. <button class="btn ghost" id="audioCheck" style="min-height:42px;font-size:15px;margin:6px 0">Test audio</button><span class="small" id="audioInfo" style="display:block;color:var(--muted)"></span><b>iPhone:</b> turn off silent mode (the switch or Action button) and turn the volume up. iPhones have no Marathi voice yet, so a Hindi voice reads the phrases. On some iPhones the phone voice stays silent in silent mode; your own recordings still play. <b>Android:</b> for the right accent, install Marathi: Settings → search "Text-to-speech" → Google → Install voice data → Marathi.</p></details>
-    <p class="muted small" style="margin:14px 0 0">Pontalk works offline and collects no data. Recordings stay on your phone and are deleted when you leave the screen. <a href="privacy.html">Privacy policy</a></p>
+    <p class="muted small" style="margin:14px 0 0">Pontalk <span id="appVer"></span> works offline and collects no data. Recordings stay on your phone and are deleted when you leave the screen. <a href="privacy.html">Privacy policy</a></p>
   </div>
 </section>
 
@@ -233,6 +235,7 @@ button:disabled{cursor:default}
   <button data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>Practice</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
+<button class="upd" id="upd" type="button">New version ready · Tap to update</button>
 <div class="overlay" id="shareSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="sheetbox">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="d" id="shTitle" style="font-size:21px">Share this phrase</div><button class="icon" id="shClose" aria-label="Close"></button></div>
@@ -1167,7 +1170,17 @@ document.addEventListener('keydown',e=>{
    START
    ====================================================================== */
 if(!S.setup){renderSetup();show('setup');}else{renderHome();show('home');}
-if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+/* Version label + "new version ready" banner. Keep APP_VERSION in step with CACHE in sw.js. */
+const APP_VERSION='v10';
+$('#appVer').textContent=APP_VERSION;
+$('#upd').addEventListener('click',()=>location.reload());
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)$('#upd').classList.add('show');});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
+  }).catch(()=>{}));
+}
 }
 </script>
 </body>

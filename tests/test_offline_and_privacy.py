@@ -96,3 +96,19 @@ def test_page_metadata(page, base_url):
     mf = r.json()
     assert mf["start_url"] and mf["display"] == "standalone"
     assert any(i.get("purpose") == "maskable" for i in mf["icons"])
+
+
+def test_version_label_matches_cache():
+    import pathlib, re
+    root = pathlib.Path(__file__).resolve().parent.parent
+    ver = re.search(r"const APP_VERSION='(v\d+)'", (root / "index.html").read_text()).group(1)
+    cache = re.search(r"const CACHE = 'pt-(v\d+)'", (root / "sw.js").read_text()).group(1)
+    assert ver == cache, "bump APP_VERSION in index.html together with CACHE in sw.js"
+
+
+def test_version_shown_and_update_banner_hidden(app, people):
+    from flows import seed_until
+    app.open(seed_until(people, 1))
+    app.tab("practice")
+    assert app.page.inner_text("#appVer").startswith("v")
+    assert not app.page.is_visible("#upd")
