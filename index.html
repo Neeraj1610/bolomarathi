@@ -196,6 +196,25 @@ button:disabled{cursor:default}
     <div class="muted small" id="bestTxt" style="text-align:center"></div>
   </div>
   <div class="pad" style="margin-top:18px"><div class="d" style="font-size:19px;margin-bottom:6px">Your phrasebook</div><div id="phrasebook"></div></div>
+  <div class="pad" style="margin-top:22px" id="settings">
+    <div class="d" style="font-size:19px">Settings</div>
+    <p class="muted small" style="margin:2px 0 10px">Change these any time. Your progress stays.</p>
+    <div style="font-weight:700;margin-bottom:8px">Show meanings in</div>
+    <div class="row" id="stLang"><button class="opt" data-v="hi"><span lang="hi">हिंदी</span> · Hindi</button><button class="opt" data-v="en">English</button></div>
+    <div style="font-weight:700;margin:14px 0 8px">I'm speaking as</div>
+    <div class="row" id="stGender"><button class="opt" data-v="m">A man</button><button class="opt" data-v="f">A woman</button></div>
+  </div>
+  <div class="pad" style="margin-top:22px">
+    <div class="d" style="font-size:19px">Tell us how it's going</div>
+    <p class="muted small" style="margin:2px 0 10px">Pontalk is new and your feedback shapes it. This writes a short note with your numbers. You see and edit every word, and it only goes where you send it.</p>
+    <button class="btn ghost" id="fbOpen" aria-expanded="false" aria-controls="fbBox">Send my progress</button>
+    <div id="fbBox" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+      <label class="label" for="fbText">YOUR NOTE (EDIT FREELY)</label>
+      <textarea id="fbText" class="code" rows="7" style="font-family:inherit;font-size:15px"></textarea>
+      <div class="row"><a class="btn" id="fbWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" id="fbMail">Email</a></div>
+      <button class="btn plain" id="fbShare">Other apps</button>
+    </div>
+  </div>
   <div class="pad" style="margin-top:22px">
     <div class="d" style="font-size:19px">Your progress</div>
     <p class="muted small" style="margin:2px 0 10px">Pontalk saves your progress only on this phone. To move to a new phone, or before clearing app data, make a backup code and keep it somewhere safe, like a note or a chat with yourself. The code holds only your progress and settings.</p>
@@ -933,7 +952,31 @@ $('#v-visit').addEventListener('click',async e=>{
    PRACTICE & QUICK REVIEW
    ====================================================================== */
 function allMet(){const out=[];PEOPLE.forEach(p=>{if(S.done[p.id]||p.phrases.some((_,i)=>S.learned[pkey(p,i)]))p.phrases.forEach((ph,i)=>out.push({p,ph,i,k:pkey(p,i)}));});return out;}
+function renderSettings(){
+  [['#stLang','lang'],['#stGender','gender']].forEach(([sel,f])=>document.querySelectorAll(sel+' .opt').forEach(b=>{const on=S.setup&&S.setup[f]===b.dataset.v;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);}));
+}
+function setPref(f,v){if(!S.setup)return;S.setup[f]=v;save();renderSettings();renderPractice();toast(f==='lang'?(v==='hi'?'Meanings now in Hindi.':'Meanings now in English.'):(v==='f'?'Phrases now in the woman’s form.':'Phrases now in the man’s form.'));}
+$('#stLang').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)setPref('lang',b.dataset.v);});
+$('#stGender').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)setPref('gender',b.dataset.v);});
+function progressNote(){
+  const met=allMet().length, people=doneCount(), days=S.days.length, stars=Object.values(S.stars).reduce((a,b)=>a+b,0);
+  return `My Pontalk progress (${APP_VERSION})
+People met: ${people} of ${PEOPLE.length}
+Phrases: ${met}
+Days practised: ${days}${S.best!=null?'\nBest review: '+S.best+'/10':''}${stars?'\nSaid it in real life: '+stars+' times':''}
+
+What I liked:
+
+What was hard or confusing:
+`;}
+/* A link the learner taps to open WhatsApp with their own note; the app never loads it itself. */
+const WA_SEND='https://wa.me/?text=';
+function fbLinks(){const t=$('#fbText').value;$('#fbWa').href=WA_SEND+encodeURIComponent(t);$('#fbMail').href='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent('Pontalk feedback')+'&body='+encodeURIComponent(t);}
+$('#fbOpen').addEventListener('click',()=>{const box=$('#fbBox'),open=box.hidden;box.hidden=!open;$('#fbOpen').setAttribute('aria-expanded',open);if(open){$('#fbText').value=progressNote();fbLinks();}});
+$('#fbText').addEventListener('input',fbLinks);
+$('#fbShare').addEventListener('click',()=>{const t=$('#fbText').value;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied. Paste it anywhere.'),()=>{});});
 function renderPractice(){
+  renderSettings();
   const met=allMet(), due=met.filter(o=>isDue(o.k)).length;
   Clip.prefetch(met.map(o=>phraseFile(o.p,o.i)));
   $('#pracSub').textContent=met.length?`${met.length} phrases from your people${due?' · '+due+' need practice':''}`:'Meet your first neighbour to unlock practice.';
@@ -1191,6 +1234,8 @@ document.addEventListener('keydown',e=>{
 if(!S.setup){renderSetup();show('setup');}else{renderHome();show('home');}
 /* Version label + "new version ready" banner. Keep APP_VERSION in step with CACHE in sw.js. */
 const APP_VERSION='v10';
+/* Where 'Send my progress' emails go. Empty = the learner picks the address. */
+const FEEDBACK_EMAIL='';
 $('#appVer').textContent=APP_VERSION;
 $('#upd').addEventListener('click',()=>location.reload());
 if('serviceWorker' in navigator&&location.protocol==='https:'){
