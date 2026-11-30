@@ -82,37 +82,37 @@ Length: ~25 s. Teaches: चालेल (chaalel) — "That works / it'll do"
 | 21–25 s | App screen | "Pontalk try karna? चालेल. Link in bio" | "Pontalk try karoge? Chaalel?" |
 
 ### Reel 7 — "Watchman dada aur mera parcel"
-Length: ~30 s. Teaches: माझं पार्सल आलं का? (maajha parcel aala kaa?) — "Has my parcel come?"
+Length: ~30 s. Teaches: माझं पार्सल आलं का? (maaza parcel aala kaa?) — "Has my parcel come?"
 
 | Time | Visual | On-screen text | Narration (VO) |
 |---|---|---|---|
 | 0–3 s | You at the gate, phone showing "Delivered" | "App: Delivered. Mera haath: khaali." | "Phone bol raha hai delivered. Mere haath mein kuch nahi." |
 | 3–10 s | You miming 'box' to the watchman | "Dumb charades level 100" | "Main watchman ko haath se box bana ke dikha raha hoon. Unhe lag raha main exercise kar raha hoon." |
-| 10–20 s | Phrase card | माझं पार्सल आलं का? / maajha parcel aala kaa? / Mera parcel aaya kya? | "Seedha poochho: maajha parcel aala kaa? 'Aala' matlab aaya." |
+| 10–20 s | Phrase card | माझं पार्सल आलं का? / maaza parcel aala kaa? / Mera parcel aaya kya? | "Seedha poochho: maaza parcel aala kaa? 'Aala' matlab aaya." |
 | 20–27 s | Watchman points to cabin | "Raju: हो, इथे आहे. (ho, ithe aahe) = Haan, yahan hai." | "'Ho, ithe aahe.' Haan, yahan hai. Charades khatam." |
 | 27–30 s | App screen: Raju | "Raju ki gate pe practice. Pontalk" | "Pontalk mein Raju se poochna seekho." |
 
 ### Reel 8 — "Doctor ke saamne Hindi bhi bhool gaya"
-Length: ~30 s. Teaches: मला ताप आहे (malaa taap aahe) — "I have a fever" [CHECK: colloquial alternative मला ताप आलाय (malaa taap aalaay)]
+Length: ~30 s. Teaches: मला ताप आलाय (malaa taap aalaay) — "I have a fever"
 
 | Time | Visual | On-screen text | Narration (VO) |
 |---|---|---|---|
-| 0–3 s | You in a clinic chair, blanket around shoulders | "Bukhaar mein bhi Marathi? Haan, ek line." | "Bimaar ho, naya shehar ho, aur doctor poochhe 'kaay jhaala?'" |
-| 3–10 s | Doctor (illustration) waiting patiently | "काय झालं? (kaay jhaala?) = Kya hua?" | "Kaay jhaala matlab kya hua. Doctor Hindi samajh lenge, par ek line Marathi bolo toh mood hi alag." |
-| 10–20 s | Phrase card | मला ताप आहे / malaa taap aahe / Mujhe bukhaar hai | "Malaa taap aahe. Mujhe bukhaar hai. 'Taap' matlab bukhaar." |
+| 0–3 s | You in a clinic chair, blanket around shoulders | "Bukhaar mein bhi Marathi? Haan, ek line." | "Bimaar ho, naya shehar ho, aur doctor poochhe 'kaay zaala?'" |
+| 3–10 s | Doctor (illustration) waiting patiently | "काय झालं? (kaay zaala?) = Kya hua?" | "Kaay zaala matlab kya hua. Doctor Hindi samajh lenge, par ek line Marathi bolo toh mood hi alag." |
+| 10–20 s | Phrase card | मला ताप आलाय / malaa taap aalaay / Mujhe bukhaar hai | "Malaa taap aalaay. Mujhe bukhaar hai. 'Taap' matlab bukhaar." |
 | 20–26 s | Bonus card | "Bonus: डोकं दुखतंय (doka dukhtay) = Sir dard ho raha hai" | "Bonus: doka dukhtay, sir dukh raha hai." |
 | 26–30 s | App screen: Dr. Kulkarni | "Dr. Kulkarni ke clinic wala lesson. Pontalk" | "Pontalk. Aur get well soon." |
 
 Note: add a small line on screen: "Medical emergency? Call 112. Language baad mein." Do not give health advice.
 
 ### Reel 9 — "Marathi bola, uncle ne Hindi mein jawab diya"
-Length: ~35 s. Teaches: मराठीत बोला ना, मी शिकतोय (maraathit bolaa naa, mi shiktoy) — "Please speak in Marathi, I'm learning." Female: मी शिकतेय (mi shiktey)
+Length: ~35 s. Teaches: मराठीत बोला ना, मी शिकतोय (Marathit bolaa naa, mi shiktoy) — "Please speak in Marathi, I'm learning." Female: मी शिकतेय (mi shiktey)
 
 | Time | Visual | On-screen text | Narration (VO) |
 |---|---|---|---|
 | 0–3 s | You proudly saying "Ek chahaa dyaa"; chai uncle replies in Hindi | "Maine Marathi boli. Unhone Hindi mein jawab diya." | "Itni practice ki, 'ek chahaa dyaa' bola, aur Anna ne pyaar se Hindi mein jawab de diya." |
 | 3–12 s | You laughing at yourself | "Woh help kar rahe the. Par mujhe practice chahiye thi." | "Woh help kar rahe the, sach mein. Log newcomers ke liye Hindi pe switch karte hain. Par aapko practice chahiye na?" |
-| 12–24 s | Phrase card | मराठीत बोला ना, मी शिकतोय / maraathit bolaa naa, mi shiktoy / Marathi mein boliye na, main seekh raha hoon | "Toh boliye: maraathit bolaa naa, mi shiktoy. Ladkiyan: mi shiktey." |
+| 12–24 s | Phrase card | मराठीत बोला ना, मी शिकतोय / Marathit bolaa naa, mi shiktoy / Marathi mein boliye na, main seekh raha hoon | "Toh boliye: Marathit bolaa naa, mi shiktoy. Ladkiyan: mi shiktey." |
 | 24–31 s | Anna grinning, switches to slow Marathi | "Anna: 'बरं! हळू हळू बोलतो.' (bara! haloo haloo bolto) = Theek hai, dheere dheere bolta hoon." [CHECK] | "Aur phir log khush ho ke dheere dheere Marathi bolte hain. Best teacher wahi hain." |
 | 31–35 s | App screen: Anna | "Pehla dost: Anna. Pontalk, link in bio" | "Pontalk. Practice ghar pe, asli baat galli mein." |
 
@@ -155,7 +155,7 @@ Getting around
 - इथे थांबा (ithe thaambaa) — Stop here
 
 Shopping
-- याची किंमत किती? (yaachi kimmat kiti?) — How much is this?
+- हे कसं दिलं? (he kasa dila?) — How much is this?
 - थोडं कमी करा (thoda kami karaa) — Reduce it a little
 - UPI चालेल का? (UPI chaalel kaa?) — Will UPI work?
 - सुट्टे पैसे आहेत का? (sutte paise aahet kaa?) — Do you have change?
@@ -163,7 +163,7 @@ Shopping
 Being new
 - मी इथे नवीन आहे (mi ithe naveen aahe) — I am new here
 - मला थोडं मराठी येतं (malaa thoda Marathi yeta) — I know a little Marathi
-- मराठीत बोला ना, मी शिकतोय (maraathit bolaa naa, mi shiktoy) — Please speak Marathi, I'm learning (woman: मी शिकतेय, mi shiktey)
+- मराठीत बोला ना, मी शिकतोय (Marathit bolaa naa, mi shiktoy) — Please speak Marathi, I'm learning (woman: मी शिकतेय, mi shiktey)
 
 The magic word
 - चालेल (chaalel) — That works / OK
@@ -208,13 +208,13 @@ Disclosure: I'm making a small offline Marathi app for newcomers (Pontalk) and t
 **Body:**
 Bargaining with a smile is very different from bargaining with a frown. A few lines that keep it friendly:
 
-- याची किंमत किती? (yaachi kimmat kiti?) — What's the price of this?
+- हे कसं दिलं? (he kasa dila?) — How much is this?
 - खूप महाग आहे (khoop mahaag aahe) — That's very expensive
 - थोडं कमी करा (thoda kami karaa) — Reduce it a little
 - एक किलो कांदे द्या (ek kilo kaande dyaa) — One kilo onions, please
 - मला हे नको (malaa he nako) — I don't want this
 - UPI चालेल का? (UPI chaalel kaa?) — Will UPI work?
-- बिल द्या (bill dyaa) — Give me the bill
+- पिशवी आहे का? (pishvee aahe kaa?) — Do you have a bag?
 
 Numbers that help: दहा (dahaa) 10, वीस (vees) 20, पन्नास (pannaas) 50, शंभर (shambhar) 100.
 
@@ -232,14 +232,14 @@ Locals: what's the most natural way to ask for a little extra coriander? I've he
 Most of us interact with the same few people every day: the watchman, the neighbour aunty/uncle, the kirana shop. A few lines go a long way:
 
 With the watchman
-- माझं पार्सल आलं का? (maajha parcel aala kaa?) — Has my parcel come?
+- माझं पार्सल आलं का? (maaza parcel aala kaa?) — Has my parcel come?
 - बस स्टॉप कुठे आहे? (bus stop kuthe aahe?) — Where is the bus stop?
 - धन्यवाद, दादा (dhanyavaad, daadaa) — Thank you
 
 With neighbours
 - नमस्कार, मी इथे नवीन आहे (namaskaar, mi ithe naveen aahe) — Hello, I'm new here
-- माझं नाव ___ आहे (maajha naav ___ aahe) — My name is ___
-- तुम्हाला भेटून आनंद झाला (tumhaala bhetun aanand jhaalaa) — Nice to meet you
+- माझं नाव ___ आहे (maaza naav ___ aahe) — My name is ___
+- तुम्हाला भेटून आनंद झाला (tumhaala bhetun aanand zaalaa) — Nice to meet you
 
 At the shop
 - दुकान कधी उघडणार? (dukaan kadhi ughadnaar?) — When will the shop open?
@@ -259,7 +259,7 @@ Asking because I'm putting together a list for people who've just moved here (I 
 My current top 3:
 1. नमस्कार, कसे आहात? (namaskaar, kase aahaat?) — Hello, how are you?
 2. चालेल (chaalel) — That works
-3. मराठीत बोला ना, मी शिकतोय (maraathit bolaa naa, mi shiktoy) — Please speak Marathi, I'm learning
+3. मराठीत बोला ना, मी शिकतोय (Marathit bolaa naa, mi shiktoy) — Please speak Marathi, I'm learning
 
 What would you add? Bonus points for phrases that make people smile when an outsider uses them.
 

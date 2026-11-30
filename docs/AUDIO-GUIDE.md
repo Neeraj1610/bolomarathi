@@ -14,7 +14,7 @@ You don't have to record everything at once. Any file that is missing is read by
 
 `<code>` is a short code made from the Marathi sentence itself. If phrases are reordered, nothing needs re-recording; if a sentence is corrected, it gets a new code, so the old recording is never played for the new words.
 
-You don't need to work these out. `docs/audio-script.csv` lists every file the app can play (165 at the moment), with the Marathi text, the pronunciation, the English meaning and a voice suggestion. Open it in Google Sheets and tick off rows as you go.
+You don't need to work these out. `docs/audio-script.csv` lists every file the app can play (167 at the moment), with the Marathi text, the pronunciation, the English meaning and a voice suggestion. Open it in Google Sheets and tick off rows as you go.
 
 - **Slow** button: the app plays the same file at 70% speed and keeps the pitch the same, so you don't need slow versions.
 - **Your line in a conversation**: the app reuses the phrase file. No separate recording needed.
