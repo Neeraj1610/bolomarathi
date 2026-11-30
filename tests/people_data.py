@@ -93,6 +93,11 @@ def pkey(p, i):
     return f"{p['id']}:{hid(p['phrases'][i][0])}"
 
 
+def core(p):
+    """Phrases a first visit teaches: the conversation's correct answers, in phrase order."""
+    return sorted({s["you"][0] for s in p["talk"] if "you" in s})
+
+
 def form(ph, female):
     """Mirror of the app's form(): [marathi, pronunciation] for the learner's gender."""
     if female and len(ph) > 5 and ph[5]:

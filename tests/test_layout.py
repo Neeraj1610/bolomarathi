@@ -4,6 +4,7 @@ hidden by overflow:hidden containers and not show up as scroll)."""
 import pytest
 
 from flows import complete_talk, seed_until
+from people_data import core
 
 WIDTHS = [360, 390, 430]
 
@@ -34,7 +35,7 @@ def test_main_screens_fit(app, people, width):
     pg.clock.install()
     app.open()
     assert_fits(app, "setup")
-    app.open(seed_until(people, 2))
+    app.open(seed_until(people, 4))   # enough phrases for a full 10-question review
     assert_fits(app, "home")
     app.tab("people"); assert_fits(app, "people")
     app.tab("practice")
@@ -48,10 +49,10 @@ def test_main_screens_fit(app, people, width):
     pg.click('#qnext [data-q="next"]'); assert_fits(app, "quiz result")
     pg.click('#v-quiz [data-q="home"]')
     app.tab("home")
-    p = people[2] if len(people) > 2 else people[-1]
+    p = people[4] if len(people) > 4 else people[-1]
     pg.click("#heroGo"); assert_fits(app, "visit intro")
     pg.click('#v-visit [data-a="learn"]'); assert_fits(app, "learn")
-    for _ in p["phrases"]:
+    for _ in core(p):
         pg.click('#v-visit [data-a="gotit"]')
     complete_talk(app, p, False, wrong_first=True); assert_fits(app, "conversation")
     pg.click('#sheet [data-a="finish"]'); assert_fits(app, "done")
@@ -70,6 +71,8 @@ def test_every_phrase_and_conversation_fits_at_360(app, people, gender):
         for k in range(len(p["phrases"])):
             assert_fits(app, f"{p['id']} phrase {k}")
             pg.click('#v-visit [data-a="gotit"]')
+        assert_fits(app, f"{p['id']} intro after going over phrases")
+        pg.click('#v-visit [data-a="talk"]')
         complete_talk(app, p, gender == "f", wrong_first=True)
         assert_fits(app, f"{p['id']} conversation")
         pg.click('#sheet [data-a="finish"]')

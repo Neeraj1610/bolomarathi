@@ -6,24 +6,29 @@ def said(text):
     """What speak() actually sends: the app strips the ___ name gaps."""
     return re.sub(r"_+", "", text)
 
-from people_data import form, meaning, pkey
+from people_data import core, form, meaning, pkey
 
 
 def seed_until(people, index, gender="m", lang="en", **extra):
     """State where every person before `index` is done, so PEOPLE[index] is next."""
-    state = {"setup": {"lang": lang, "gender": gender}, "learned": {}, "review": {},
-             "done": {p["id"]: 1 for p in people[:index]}, "stars": {}, "best": None, "days": []}
+    # finishing a visit marks the phrases it taught as learned
+    learned = {pkey(p, i): 1 for p in people[:index] for i in core(p)}
+    state = {"setup": {"lang": lang, "gender": gender}, "learned": learned, "review": {},
+             "done": {p["id"]: 1 for p in people[:index]}, "stars": {}, "best": None, "days": [], "v": 3}
     state.update(extra)
     return state
 
 
-def learn_all(app, person, female, verdicts=None):
-    """On the visit intro screen: tap Learn, then step through every phrase, checking
-    counter, text, pronunciation and auto-play. verdicts[i] = 'gotit' | 'notyet'."""
+def learn_all(app, person, female, verdicts=None, indices=None, action="learn"):
+    """On the visit intro screen: tap Learn, then step through the phrases taught
+    (by default the conversation's phrases), checking counter, text, pronunciation and
+    auto-play. verdicts[phraseIndex] = 'gotit' | 'notyet'."""
     pg = app.page
-    pg.click('#v-visit [data-a="learn"]')
-    n = len(person["phrases"])
-    for k, ph in enumerate(person["phrases"]):
+    pg.click(f'#v-visit [data-a="{action}"]')
+    idx = core(person) if indices is None else indices
+    n = len(idx)
+    for k, i in enumerate(idx):
+        ph = person["phrases"][i]
         f = form(ph, female)
         pg.wait_for_selector(f'#v-visit .top .small:text-is("{k + 1} / {n}")')
         assert pg.inner_text("#v-visit .phrase .mr") == f[0], f"{person['id']} phrase {k}: wrong Marathi shown"
@@ -31,14 +36,15 @@ def learn_all(app, person, female, verdicts=None):
         assert app.spoken()[-1] == said(f[0]), f"{person['id']} phrase {k}: phrase was not auto-played"
         if len(ph) > 4 and ph[4]:
             assert ph[4] in pg.inner_text("#v-visit"), f"{person['id']} phrase {k}: tip not shown"
-        v = (verdicts or {}).get(k, "gotit")
+        v = (verdicts or {}).get(i, "gotit")
         pg.click(f'#v-visit [data-a="{v}"]')
         if v == "notyet":
             # "Not yet" replays slowly and stays on the phrase; then the learner moves on
             assert pg.inner_text("#v-visit .phrase .mr") == f[0]
             assert app.spoken()[-1] == said(f[0])
             pg.click('#v-visit [data-a="moveon"]')
-    pg.wait_for_selector("#chat")
+    if action == "learn" and indices is None:
+        pg.wait_for_selector("#chat")
 
 
 def complete_talk(app, person, female, wrong_first=True):

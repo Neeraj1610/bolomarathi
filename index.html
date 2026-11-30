@@ -576,7 +576,9 @@ const hindi=()=>!S.setup||S.setup.lang==='hi';
 function form(ph){return female()&&ph[5]?ph[5]:[ph[0],ph[1]];}
 function meaning(ph){return hindi()?ph[3]+' · '+ph[2]:ph[2];}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const unlockedIdx=()=>{let i=0;while(i<PEOPLE.length&&S.done[PEOPLE[i].id])i++;return i;}; /* index of current person */
+const unlockedIdx=()=>{let i=0;while(i<PEOPLE.length&&S.done[PEOPLE[i].id])i++;return i;}; /* suggested next person */
+/* The first person is the way in; after meeting them, anyone can be visited in any order. */
+const isOpen=i=>i===0||!!S.done[PEOPLE[i].id]||!!S.done[PEOPLE[0].id];
 
 /* ======================================================================
    PORTRAITS (simple placeholders until real illustrations exist)
@@ -766,7 +768,7 @@ function renderHome(){
     $('#heroWrap').innerHTML=`<div class="hero">
       <div style="display:flex;gap:14px;align-items:flex-end">${portrait(p,92)}
         <div class="bubble" style="margin-bottom:30px"><div class="d" lang="mr" style="font-size:19px;line-height:1.2">${esc(first.them[0])}</div><div class="small muted">${esc(first.them[2])}</div></div></div>
-      <div style="margin-top:12px"><div class="label" style="color:var(--gold-text)">${n?'NEXT':'START HERE'} · ${p.phrases.length} PHRASES</div>
+      <div style="margin-top:12px"><div class="label" style="color:var(--gold-text)">${n?'NEXT':'START HERE'} · ${coreIdx(p).length} PHRASES</div>
         <div class="d" style="font-size:24px;line-height:1.15;margin-top:2px">${esc(p.name)}, ${esc(p.place.toLowerCase())}</div>
         <div style="color:var(--mint);font-size:15px;margin-top:2px">${esc(p.goal)}</div></div>
       <button class="btn gold" style="margin-top:16px" id="heroGo">Talk to ${esc(p.name.split(' ')[0])}</button></div>`;
@@ -784,15 +786,16 @@ function renderHome(){
   if(dueN)$('#reviewGo').onclick=()=>startQuiz('due');
   const rows=PEOPLE.map((p,i)=>{
     const done=!!S.done[p.id], now=i===cur, side=i%2?'right':'';
-    const pin=done?`<div class="pin" style="background:${p.look.bg}">${portrait(p,54)}</div>`:now?`<div class="pin now" style="background:${p.look.bg}">${portrait(p,64)}</div>`:`<div class="pin">${LOCK}</div>`;
+    const open=isOpen(i);
+    const pin=done?`<div class="pin" style="background:${p.look.bg}">${portrait(p,54)}</div>`:now?`<div class="pin now" style="background:${p.look.bg}">${portrait(p,64)}</div>`:open?`<div class="pin" style="background:${p.look.bg}">${portrait(p,54)}</div>`:`<div class="pin">${LOCK}</div>`;
     const stars=S.stars[p.id]?' · '+'★'.repeat(Math.min(S.stars[p.id],5)):'';
-    return `<button class="stop ${side}" data-i="${i}" ${(!done&&!now)?'aria-disabled="true"':''}>${pin}
-      <div class="tag ${now?'now':''}"><b>${esc(p.place)}</b><span>${done?esc(p.name)+' · done'+stars:now?esc(p.name)+' · now':'Locked'}</span></div></button>`;
+    return `<button class="stop ${side}" data-i="${i}" ${!open?'aria-disabled="true"':''}>${pin}
+      <div class="tag ${now?'now':''}"><b>${esc(p.place)}</b><span>${done?esc(p.name)+' · done'+stars:now?esc(p.name)+' · next':open?esc(p.name)+' · new':'Locked'}</span></div></button>`;
   }).join('');
   $('#map').innerHTML=`<svg class="road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 2 C 18 10, 82 10, 82 18 S 18 26, 18 34 S 82 42, 82 50 S 18 58, 18 66 S 82 74, 82 82 S 18 90, 18 98" fill="none" stroke="#E2D4BC" stroke-width="9" vector-effect="non-scaling-stroke" style="stroke-width:22px"/><path d="M18 2 C 18 10, 82 10, 82 18 S 18 26, 18 34 S 82 42, 82 50 S 18 58, 18 66 S 82 74, 82 82 S 18 90, 18 98" fill="none" stroke="#FBF6EE" vector-effect="non-scaling-stroke" style="stroke-width:2.5px" stroke-dasharray="8 9"/></svg>`+rows;
 }
 $('#map').addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b)return;const i=+b.dataset.i;
-  if(S.done[PEOPLE[i].id]||i===unlockedIdx())openVisit(i);else toast('Meet '+PEOPLE[unlockedIdx()].name+' first.');});
+  if(isOpen(i))openVisit(i);else toast('Meet '+PEOPLE[0].name+' first. Then you can visit anyone.');});
 
 /* ======================================================================
    PEOPLE
@@ -801,8 +804,8 @@ function renderPeople(){
   const cur=unlockedIdx();
   $('#peopleGrid').innerHTML=PEOPLE.map((p,i)=>{
     const done=!!S.done[p.id];
-    if(!done&&i!==cur) return `<div class="person locked"><div class="pin" style="width:58px;height:58px">${LOCK}</div><b>${esc(p.name)}</b><span>${esc(p.role)}</span><div class="stars"></div></div>`;
-    return `<button class="person" data-i="${i}" style="${i===cur&&!done?'border:2px solid var(--gold)':''}">${portrait(p,58)}<b>${esc(p.name)}</b><span>${done?esc(p.role):'Next up'}</span><div class="stars">${'★'.repeat(Math.min(S.stars[p.id]||0,5))}</div></button>`;
+    if(!isOpen(i)) return `<div class="person locked"><div class="pin" style="width:58px;height:58px">${LOCK}</div><b>${esc(p.name)}</b><span>${esc(p.role)}</span><div class="stars"></div></div>`;
+    return `<button class="person" data-i="${i}" style="${i===cur&&!done?'border:2px solid var(--gold)':''}">${portrait(p,58)}<b>${esc(p.name)}</b><span>${done?esc(p.role):i===cur?'Next up':esc(p.role)+' · new'}</span><div class="stars">${'★'.repeat(Math.min(S.stars[p.id]||0,5))}</div></button>`;
   }).join('');
 }
 $('#peopleGrid').addEventListener('click',e=>{const b=e.target.closest('button.person');if(b)openVisit(+b.dataset.i);});
@@ -811,6 +814,10 @@ $('#peopleGrid').addEventListener('click',e=>{const b=e.target.closest('button.p
    VISIT: intro → learn (each phrase) → talk → done
    ====================================================================== */
 let V=null;
+/* Phrases the conversation needs (correct answers), in teaching order. The rest are "more phrases". */
+const coreIdx=p=>[...new Set(p.talk.filter(t=>t.you).map(t=>t.you[0]))].sort((a,b)=>a-b);
+const moreIdx=p=>{const c=new Set(coreIdx(p));return p.phrases.map((_,i)=>i).filter(i=>!c.has(i));};
+const newMore=p=>moreIdx(p).filter(i=>!S.learned[pkey(p,i)]&&!S.review[pkey(p,i)]);
 function openVisit(i){Rec.clear();Clip.prefetch(personFiles(PEOPLE[i]));V={i,p:PEOPLE[i],step:'intro',k:0,t:0,log:[],tries:0,spoken:-1};renderVisit();show('visit');markDay();}
 function closeVisit(){Rec.release();Rec.clear();stopSound();V=null;renderHome();show('home');} /* V=null stops a running conversation */
 function visitHead(pct,label){return `<div class="top" style="display:flex;align-items:center;gap:10px">
@@ -825,16 +832,17 @@ function renderVisit(){
       <div class="label">${esc(p.place.toUpperCase())}</div>
       <div class="d" style="font-size:32px;line-height:1.1">${esc(p.name)}</div>
       <p style="margin:0;font-size:17px">${esc(p.goal)}</p>
-      <p class="muted" style="margin:0">First learn ${p.phrases.length} phrases, then talk to ${esc(p.name.split(' ')[0])} yourself.</p>
+      <p class="muted" style="margin:0">${S.done[p.id]?'Talk again, or learn more phrases for this place.':'Learn '+coreIdx(p).length+' phrases, then talk to '+esc(p.name.split(' ')[0])+' yourself.'}</p>
     </div>
     <div class="pad" style="margin-top:auto;padding-bottom:28px;display:flex;flex-direction:column;gap:10px">
-      <button class="btn" data-a="learn">Learn the phrases</button>
-      ${S.done[p.id]?'<button class="btn ghost" data-a="talk">Skip to the conversation</button>':''}
+      ${S.done[p.id]?`<button class="btn" data-a="talk">Talk to ${esc(p.name.split(' ')[0])} again</button>
+      ${newMore(p).length?`<button class="btn gold" data-a="more">Learn ${newMore(p).length} more phrases</button>`:''}
+      <button class="btn ghost" data-a="learn">Go over the phrases</button>`:`<button class="btn" data-a="learn">Learn the phrases</button>`}
     </div>`;
   }
   else if(V.step==='learn'){
-    const ph=p.phrases[V.k], f=form(ph), n=p.phrases.length;
-    el.innerHTML=visitHead((V.k)/n*60,(V.k+1)+' / '+n)+`
+    const ph=p.phrases[V.k], f=form(ph), n=V.list.length;
+    el.innerHTML=visitHead(V.pos/n*(V.mode==='more'?100:60),(V.pos+1)+' / '+n)+`
     <div class="pad" style="display:flex;flex-direction:column;gap:14px;margin-top:14px;flex:1">
       <div class="phrase"><span class="chip" style="background:var(--teal);color:#fff">MARATHI · मराठी</span>
         <div class="d mr" lang="mr" style="margin-top:10px">${esc(f[0])}</div><div class="ro">${esc(f[1])}</div>
@@ -914,7 +922,7 @@ function renderChoices(s){
 $('#v-visit').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!V)return;const a=b.dataset.a, p=V.p;
   if(a==='close')return closeVisit();
-  if(a==='learn'){V.step='learn';V.k=0;return renderVisit();}
+  if(a==='learn'||a==='more'){V.mode=a;V.list=a==='more'?newMore(p):(S.done[p.id]?p.phrases.map((_,i)=>i):coreIdx(p));if(!V.list.length)return;V.pos=0;V.k=V.list[0];V.step='learn';return renderVisit();}
   if(a==='talk'){V.step='talk';V.t=0;return renderVisit();}
   if(a==='say')return say(phraseFile(p,V.k),form(p.phrases[V.k])[0],.9,p.pitch);
   if(a==='slow')return say(phraseFile(p,V.k),form(p.phrases[V.k])[0],.55,p.pitch,true);
@@ -933,7 +941,9 @@ $('#v-visit').addEventListener('click',async e=>{
     /* after "Not yet" the phrase stays in review even if they then get it */
     if(a==='gotit'){S.learned[k]=1;if(!V.missed)srsPass(k);}save();
     Rec.release();Rec.clear();V.missed=false;
-    if(V.k<p.phrases.length-1){V.k++;}else{V.step='talk';V.t=0;}
+    if(V.pos<V.list.length-1){V.pos++;V.k=V.list[V.pos];}
+    else if(V.mode==='more'||S.done[p.id]){V.step='intro';renderVisit();toast(V.mode==='more'?'Nice. These phrases are now in your review.':'All done. They come back in your review.');return;}
+    else{V.step='talk';V.t=0;}
     return renderVisit();}
   if(a==='hint'){const s=p.talk[V.t];$('#hintTxt').textContent=s.hint||'';return;}
   if(a==='replay'){for(let j=V.t-1;j>=0;j--){if(p.talk[j].them){say(talkFile(p,j),p.talk[j].them[0],p.talk[j].rate||.9,p.pitch);break;}}return;}
@@ -943,7 +953,7 @@ $('#v-visit').addEventListener('click',async e=>{
       V.log.push(ix);V.t++;$('#sheet').innerHTML='';const my=V;setTimeout(()=>{if(V===my&&V.step==='talk')runTalk();},900);}
     else{b.classList.add('wrong');V.tries++;srsFail(pkey(p,s.you[0]));save();const said='That means “'+meaning(p.phrases[ix])+'”. ';$('#hintTxt').textContent=V.tries>1?said+'Answer: '+form(p.phrases[s.you[0]])[0]:said+(s.hint||'Try again.');}
     return;}
-  if(a==='finish'){S.done[p.id]=1;p.phrases.forEach((_,i)=>{const k=pkey(p,i);if(!S.review[k]){S.learned[k]=1;if(!Array.isArray(S.srs[k]))srsPass(k);}});save();V.step='done';return renderVisit();}
+  if(a==='finish'){S.done[p.id]=1;coreIdx(p).forEach(i=>{const k=pkey(p,i);if(!S.review[k]){S.learned[k]=1;if(!Array.isArray(S.srs[k]))srsPass(k);}});save();V.step='done';return renderVisit();}
   if(a==='sharecard')return openShare(p,realLine(p)[0],b);
   if(a==='real'){S.stars[p.id]=(S.stars[p.id]||0)+1;save();toast('Shabbaas! '+p.name+' gets a star.');b.disabled=true;b.textContent='★ Star added';return;}
 });
@@ -951,7 +961,7 @@ $('#v-visit').addEventListener('click',async e=>{
 /* ======================================================================
    PRACTICE & QUICK REVIEW
    ====================================================================== */
-function allMet(){const out=[];PEOPLE.forEach(p=>{if(S.done[p.id]||p.phrases.some((_,i)=>S.learned[pkey(p,i)]))p.phrases.forEach((ph,i)=>out.push({p,ph,i,k:pkey(p,i)}));});return out;}
+function allMet(){const out=[];PEOPLE.forEach(p=>p.phrases.forEach((ph,i)=>{const k=pkey(p,i);if(S.learned[k]||S.review[k]||Array.isArray(S.srs[k]))out.push({p,ph,i,k});}));return out;}
 function renderSettings(){
   [['#stLang','lang'],['#stGender','gender']].forEach(([sel,f])=>document.querySelectorAll(sel+' .opt').forEach(b=>{const on=S.setup&&S.setup[f]===b.dataset.v;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);}));
 }
@@ -980,7 +990,7 @@ function renderPractice(){
   const met=allMet(), due=met.filter(o=>isDue(o.k)).length;
   Clip.prefetch(met.map(o=>phraseFile(o.p,o.i)));
   $('#pracSub').textContent=met.length?`${met.length} phrases from your people${due?' · '+due+' need practice':''}`:'Meet your first neighbour to unlock practice.';
-  $('#startReview').disabled=met.length<4;$('#startReview').style.opacity=met.length<4?.5:1;
+  $('#startReview').textContent='Quick review · '+Math.max(MIN_QUIZ,Math.min(10,met.length))+' questions';$('#startReview').disabled=met.length<MIN_QUIZ;$('#startReview').style.opacity=met.length<MIN_QUIZ?.5:1;
   $('#bestTxt').textContent=S.best!=null?'Best score: '+S.best+'/10':'';
   $('#phrasebook').innerHTML=met.length?met.map(o=>{const f=form(o.ph),due=isDue(o.k);return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
     <button class="round" data-say="${esc(f[0])}" data-file="${esc(phraseFile(o.p,o.i))}" data-pitch="${o.p.pitch}" style="width:44px;height:44px;background:${due?'var(--gold)':'var(--green)'};color:${due?'var(--gold-ink)':'#fff'}" aria-label="Play${due?' (due for review)':''}">${PLAY}</button>
@@ -994,12 +1004,15 @@ $('#startReview').addEventListener('click',()=>startQuiz());
 $('#audioCheck').addEventListener('click',()=>{$('#audioInfo').textContent=audioCheck();});
 
 let Q=null;
+const MIN_QUIZ=3;
 function startQuiz(mode){
-  const met=allMet(); if(met.length<4){toast('Meet a neighbour first.');return;}
+  const met=allMet(); if(met.length<MIN_QUIZ){toast('Meet a neighbour first.');return;}
+  /* wrong options can be any phrase of a person you've visited, so a quiz works from the first visit */
+  const known=PEOPLE.filter(p=>S.done[p.id]||met.some(x=>x.p===p)).flatMap(p=>p.phrases.map((ph,i)=>({p,ph,i,k:pkey(p,i)})));
   const due=shuffle(met.filter(o=>isDue(o.k))), rest=shuffle(met.filter(o=>!isDue(o.k)));
   if(mode==='due'&&!due.length)mode=null;
   const pool=(mode==='due'?due:due.concat(rest)).slice(0,10);
-  Q={qs:pool.map((o,n)=>{const same=met.filter(x=>x.p===o.p&&x.k!==o.k),other=met.filter(x=>x.p!==o.p);
+  Q={qs:pool.map((o,n)=>{const same=known.filter(x=>x.p===o.p&&x.k!==o.k),other=known.filter(x=>x.p!==o.p);
       const d=shuffle(same).slice(0,3);while(d.length<3&&other.length)d.push(other.splice(Math.floor(Math.random()*other.length),1)[0]);
       return {o,type:n%3,opts:shuffle([o,...d])};}),i:0,score:0,ans:false,mode:mode||'mix',from:mode==='due'?'home':'practice'};
   renderQ();show('quiz');markDay();

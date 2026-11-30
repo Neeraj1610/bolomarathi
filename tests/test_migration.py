@@ -27,9 +27,16 @@ def test_python_hash_matches_app(app, people):
     assert got == hid(p["phrases"][2][0])
 
 
+def _old(people, index, **kw):
+    """A state saved by a build before stable keys: no version, index keys only."""
+    st = seed_until(people, index, **kw)
+    st.pop("v")
+    return st
+
+
 def test_old_index_keys_are_migrated(app, people):
     p0, p1 = people[0], people[1]
-    old = seed_until(people, 2,
+    old = _old(people, 2,
                      learned={f"{p0['id']}:0": 1, f"{p0['id']}:2": 1, f"{p1['id']}:1": 1},
                      review={f"{p1['id']}:3": 1},
                      srs={f"{p0['id']}:2": [1, 0]})
@@ -52,12 +59,12 @@ def test_new_keys_survive_reload(app, people):
 
 
 def test_unknown_old_keys_dropped(app, people):
-    app.open(seed_until(people, 1, learned={"nobody:0": 1, f"{people[0]['id']}:999": 1}))
+    app.open(_old(people, 1, learned={"nobody:0": 1, f"{people[0]['id']}:999": 1}))
     assert app.state()["learned"] == {}
 
 
 def test_new_keys_without_version_are_kept(app, people):
     """A state or backup that already has hash keys but no version must not lose them."""
     p = people[0]
-    app.open(seed_until(people, 1, learned={pkey(p, 2): 1}))
+    app.open(_old(people, 1, learned={pkey(p, 2): 1}))
     assert set(app.state()["learned"]) == {pkey(p, 2)}

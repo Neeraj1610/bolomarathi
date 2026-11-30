@@ -3,11 +3,11 @@ scoring, review marking and best score."""
 import pytest
 
 from flows import said, seed_until
-from people_data import form, meaning, pkey
+from people_data import core, form, meaning, pkey
 
 
 def met_phrases(people, done_ids):
-    return [(p, i, ph) for p in people if p["id"] in done_ids for i, ph in enumerate(p["phrases"])]
+    return [(p, i, p["phrases"][i]) for p in people if p["id"] in done_ids for i in core(p)]
 
 
 def correct_option(app, met, female, lang):
@@ -44,11 +44,12 @@ def test_practice_locked_until_four_phrases(app, people):
 
 @pytest.mark.parametrize("lang,gender", [("en", "m"), ("hi", "f")])
 def test_quiz_scoring_and_review_marking(app, people, lang, gender):
-    done = [p["id"] for p in people[:2]]
+    done = [p["id"] for p in people[:4]]
     met = met_phrases(people, done)
-    assert len(met) >= 10, "content assumption: first two people give a full 10-question quiz"
-    due = [pkey(people[0], 1), pkey(people[1], 2), pkey(people[0], 3)]
-    app.open(seed_until(people, 2, lang=lang, gender=gender, review={k: 1 for k in due}))
+    assert len(met) >= 10, "content assumption: first four people give a full 10-question quiz"
+    c0, c1 = core(people[0]), core(people[1])
+    due = [pkey(people[0], c0[0]), pkey(people[1], c1[1]), pkey(people[0], c0[1])]
+    app.open(seed_until(people, 4, lang=lang, gender=gender, review={k: 1 for k in due}))
     pg = app.page
     app.tab("practice")
     assert pg.inner_text("#pracSub") == f"{len(met)} phrases from your people · {len(due)} need practice"
@@ -98,7 +99,7 @@ def test_quiz_scoring_and_review_marking(app, people, lang, gender):
 
 
 def test_best_score_only_improves(app, people):
-    app.open(seed_until(people, 2, best=10))
+    app.open(seed_until(people, 4, best=10))
     pg = app.page
     app.tab("practice")
     pg.click("#startReview")
@@ -111,7 +112,7 @@ def test_best_score_only_improves(app, people):
 def test_short_quiz_when_few_phrases(app, people):
     """With fewer than 10 phrases met the quiz is shorter and does not set a best score."""
     p = people[0]
-    learned = {f"{p['id']}:{i}": 1 for i in range(len(p["phrases"]))}
+    learned = {pkey(p, i): 1 for i in range(len(p["phrases"]))}
     n = min(10, len(p["phrases"]))
     app.open(seed_until(people, 0, learned=learned))
     pg = app.page
@@ -127,7 +128,7 @@ def test_short_quiz_when_few_phrases(app, people):
 
 
 def test_listen_question_has_replay(app, people):
-    app.open(seed_until(people, 2))
+    app.open(seed_until(people, 4))
     pg = app.page
     app.tab("practice")
     pg.click("#startReview")

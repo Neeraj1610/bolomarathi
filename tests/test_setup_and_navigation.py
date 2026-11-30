@@ -2,7 +2,7 @@
 import pytest
 
 from flows import seed_until
-from people_data import form, meaning
+from people_data import core, form, meaning
 
 
 def test_first_run_shows_setup_without_tabs(app):
@@ -65,7 +65,7 @@ def test_meaning_language(app, people, lang):
     app.open(seed_until(people, 0, lang=lang))
     app.page.click("#heroGo")
     app.page.click('#v-visit [data-a="learn"]')
-    ph = people[0]["phrases"][0]
+    ph = people[0]["phrases"][core(people[0])[0]]
     shown = app.page.inner_text("#v-visit .phrase .mean")
     assert meaning(ph, lang == "hi") in shown
     if lang == "en":
@@ -82,7 +82,7 @@ def test_locked_people_cannot_be_opened(app, people):
         assert stops.nth(j).get_attribute("aria-disabled") == "true"
         assert "Locked" in stops.nth(j).inner_text()
     stops.nth(len(people) - 1).click(force=True)  # aria-disabled, but still tappable on a phone
-    assert app.toast_text() == f"Meet {people[0]['name']} first."
+    assert app.toast_text() == f"Meet {people[0]['name']} first. Then you can visit anyone."
     assert app.view() == "v-home"
     # People tab: locked people are not buttons and do nothing when tapped
     app.tab("people")
@@ -90,6 +90,21 @@ def test_locked_people_cannot_be_opened(app, people):
     assert pg.locator("#peopleGrid button.person").count() == 1
     pg.locator("#peopleGrid .person.locked").last.click()
     assert app.view() == "v-people"
+
+
+def test_after_the_first_person_anyone_can_be_visited(app, people):
+    app.open(seed_until(people, 1))
+    pg = app.page
+    stops = pg.locator("#map .stop")
+    for j in range(1, len(people)):
+        assert stops.nth(j).get_attribute("aria-disabled") is None
+        assert "Locked" not in stops.nth(j).inner_text()
+    stops.nth(len(people) - 1).click()
+    assert app.view() == "v-visit"
+    assert people[-1]["name"] in pg.inner_text("#v-visit")
+    pg.click('#v-visit [data-a="close"]')
+    app.tab("people")
+    assert pg.locator("#peopleGrid .person.locked").count() == 0
 
 
 def test_tabs_switch_views_and_hide_on_visit_and_quiz(app, people):

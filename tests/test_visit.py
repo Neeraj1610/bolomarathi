@@ -4,7 +4,7 @@ Parametrised over PEOPLE (read from the app) and both learner genders."""
 import pytest
 
 from flows import complete_talk, learn_all, said, seed_until
-from people_data import form, pkey
+from people_data import core, form, pkey
 
 
 @pytest.mark.parametrize("gender", ["m", "f"])
@@ -23,12 +23,12 @@ def test_visit_end_to_end(app, people, person_index, gender):
     assert app.view() == "v-visit" and not app.tabs_visible()
     intro = pg.inner_text("#v-visit")
     assert p["name"] in intro and p["goal"] in intro
-    assert f"First learn {len(p['phrases'])} phrases" in intro
+    assert f"Learn {len(core(p))} phrases" in intro
     assert pg.locator('#v-visit [data-a="talk"]').count() == 0, "skip-to-conversation must only show for done people"
 
     learn_all(app, p, female)
     st = app.state()
-    assert all(st["learned"].get(pkey(p, i)) == 1 for i in range(len(p["phrases"])))
+    assert all(st["learned"].get(pkey(p, i)) == 1 for i in core(p))
 
     complete_talk(app, p, female, wrong_first=True)
     pg.click('#sheet [data-a="finish"]')
@@ -45,7 +45,11 @@ def test_visit_end_to_end(app, people, person_index, gender):
     if nxt:
         assert f"Next: meet {nxt['name']}" in done
 
-    # Back home: this person done, next one unlocked, the rest still locked
+    # Only what was taught is marked learned; the rest wait as "more phrases"
+    extra = [i for i in range(len(p["phrases"])) if i not in core(p)]
+    assert not any(pkey(p, i) in st["learned"] for i in extra)
+
+    # Back home: this person done, and now everyone is open
     pg.click('#v-visit [data-a="close"]')
     assert app.view() == "v-home" and app.tabs_visible()
     assert pg.inner_text("#pplCount") == str(person_index + 1)
@@ -53,9 +57,8 @@ def test_visit_end_to_end(app, people, person_index, gender):
     assert f"{p['name']} · done" in stops.nth(person_index).inner_text()
     if nxt:
         assert nxt["name"] in pg.inner_text("#heroWrap")
-        assert stops.nth(person_index + 1).get_attribute("aria-disabled") is None
-        for j in range(person_index + 2, len(people)):
-            assert stops.nth(j).get_attribute("aria-disabled") == "true", f"{people[j]['id']} should still be locked"
+        for j in range(len(people)):
+            assert stops.nth(j).get_attribute("aria-disabled") is None, f"{people[j]['id']} should be open"
     else:
         assert "You can talk to everyone" in pg.inner_text("#heroWrap")
 
@@ -65,15 +68,31 @@ def test_not_yet_marks_phrase_for_review(app, people):
     app.page.clock.install()
     app.open(seed_until(people, 0))
     app.page.click("#heroGo")
-    learn_all(app, p, False, verdicts={0: "notyet"})
+    first = core(p)[0]
+    learn_all(app, p, False, verdicts={first: "notyet"})
     st = app.state()
-    assert st["review"].get(pkey(p, 0)) == 1
-    assert pkey(p, 0) not in st["learned"]
+    assert st["review"].get(pkey(p, first)) == 1
+    assert pkey(p, first) not in st["learned"]
     # Finishing must not mark a review phrase as learned
     complete_talk(app, p, False, wrong_first=False)
     app.page.click('#sheet [data-a="finish"]')
     st = app.state()
-    assert pkey(p, 0) not in st["learned"] and st["review"].get(pkey(p, 0)) == 1
+    assert pkey(p, first) not in st["learned"] and st["review"].get(pkey(p, first)) == 1
+
+
+def test_more_phrases_after_a_visit(app, people):
+    p = people[0]
+    extra = [i for i in range(len(p["phrases"])) if i not in core(p)]
+    app.open(seed_until(people, 1))
+    pg = app.page
+    app.tab("people")
+    pg.click('#peopleGrid button.person[data-i="0"]')
+    assert f"Learn {len(extra)} more phrases" in pg.inner_text("#v-visit")
+    learn_all(app, p, False, indices=extra, action="more")
+    assert app.view() == "v-visit" and pg.locator('#v-visit [data-a="more"]').count() == 0
+    assert app.toast_text() == "Nice. These phrases are now in your review."
+    st = app.state()
+    assert all(st["learned"].get(pkey(p, i)) == 1 for i in range(len(p["phrases"])))
 
 
 def test_replay_repeats_last_line(app, people):
@@ -100,7 +119,7 @@ def test_closing_visit_stops_the_conversation(app, people):
     app.open(seed_until(people, i))
     app.page.click("#heroGo")
     app.page.click('#v-visit [data-a="learn"]')
-    for _ in p["phrases"]:
+    for _ in core(p):
         app.page.click('#v-visit [data-a="gotit"]')
     app.pump_until("document.querySelectorAll('#sheet .choice').length > 0")
     first_you = next(s for s in p["talk"] if "you" in s)
