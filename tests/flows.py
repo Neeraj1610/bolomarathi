@@ -47,6 +47,10 @@ def learn_all(app, person, female, verdicts=None, indices=None, action="learn"):
         pg.wait_for_selector("#chat")
 
 
+def _means(m):
+    return f"That means “{m}”" + (" " if m[-1:] in "?.!" else ". ")
+
+
 def complete_talk(app, person, female, wrong_first=True):
     """Play the conversation to the end. For each 'you' step optionally answer wrong
     first (checking the hint and the 'Answer:' reveal), then answer right."""
@@ -75,12 +79,12 @@ def complete_talk(app, person, female, wrong_first=True):
                 pg.click(f'#sheet .choice[data-ix="{wrong[0]}"]')
                 assert "wrong" in pg.get_attribute(f'#sheet .choice[data-ix="{wrong[0]}"]', "class")
                 hi = app.state()["setup"]["lang"] == "hi"
-                said_w0 = f'That means “{meaning(person["phrases"][wrong[0]], hi)}”. '
+                said_w0 = _means(meaning(person["phrases"][wrong[0]], hi))
                 assert pg.inner_text("#hintTxt") == said_w0 + step["hint"]
                 assert app.state()["review"].get(pkey(person, you[0])) == 1, "wrong answer must mark the phrase for review"
                 if len(wrong) > 1:
                     pg.click(f'#sheet .choice[data-ix="{wrong[1]}"]')
-                    said_w1 = f'That means “{meaning(person["phrases"][wrong[1]], hi)}”. '
+                    said_w1 = _means(meaning(person["phrases"][wrong[1]], hi))
                     assert pg.inner_text("#hintTxt") == said_w1 + "Answer: " + form(person["phrases"][you[0]], female)[0]
             pg.click(f'#sheet .choice[data-ix="{you[0]}"]')
             you_n += 1

@@ -105,9 +105,9 @@ nav.tabs div{display:flex;max-width:520px;width:100%}
 nav.tabs button{flex:1;border:0;background:none;padding:9px 4px 10px;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px}
 nav.tabs button.on{color:var(--green)}
 nav.tabs svg{width:23px;height:23px}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90%;text-align:center}
 .toast.show{opacity:1}
-.upd{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10;display:none;background:var(--green);color:#fff;border:2px solid var(--gold);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:700;min-height:44px;max-width:92%;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.upd{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10;display:none;background:var(--green);color:#fff;border:2px solid var(--gold);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:700;min-height:44px;max-width:92%;box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .upd.show{display:block}
 /* daily review card */
 .revcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;min-height:64px;border:2px solid var(--gold);background:var(--gold-soft);color:var(--ink);text-align:left}
@@ -132,6 +132,15 @@ details.basics summary{min-height:44px;padding:10px 0}
 .btn.gold:focus-visible{box-shadow:0 0 0 6px var(--ink)}
 [hidden]{display:none!important}
 button:disabled{cursor:default}
+/* unlock pop: under 1.2 s, no sound; switched off by reduced motion */
+.unlock{position:relative;width:128px;height:128px;border-radius:50%;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.unlock::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:4px solid var(--gold);animation:ring 1s ease-out both}
+.unlock i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--gold);opacity:0;animation:dot .9s .15s ease-out both}
+.unlock i:nth-of-type(1){--a:0deg}.unlock i:nth-of-type(2){--a:45deg}.unlock i:nth-of-type(3){--a:90deg}.unlock i:nth-of-type(4){--a:135deg}
+.unlock i:nth-of-type(5){--a:180deg}.unlock i:nth-of-type(6){--a:225deg}.unlock i:nth-of-type(7){--a:270deg}.unlock i:nth-of-type(8){--a:315deg}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes ring{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes dot{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-92px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -583,8 +592,10 @@ const isOpen=i=>i===0||!!S.done[PEOPLE[i].id]||!!S.done[PEOPLE[0].id];
 /* ======================================================================
    PORTRAITS (simple placeholders until real illustrations exist)
    ====================================================================== */
-function portrait(p,size){
-  const L=p.look, e=L.extra||[];
+let portraitN=0;
+/* mood: undefined | 'happy' | 'puzzled' (visual only) */
+function portrait(p,size,mood){
+  const L=p.look, e=L.extra||[], cid='pc'+(++portraitN);
   let hair='';
   if(L.style==='short') hair=`<path d="M31 37c1-12 9-18 17-18s16 6 17 18c-5-4-11-6-17-6s-12 2-17 6z" fill="${L.hair}"/>`;
   if(L.style==='grey') hair=`<path d="M31 36c0-12 8-18 17-18s17 6 17 18c-4-6-10-8-17-8s-13 2-17 8z" fill="${L.hair}"/>`;
@@ -593,14 +604,19 @@ function portrait(p,size){
   if(L.style==='cap') hair=`<path d="M30 34c0-10 8-15 18-15s18 5 18 15z" fill="#3D4F7A"/><rect x="28" y="32" width="40" height="5" rx="2" fill="#2C3A5C"/>`;
   const outfitExtra=e.includes('coat')?`<path d="M14 96c2-20 16-30 34-30s32 10 34 30z" fill="#FFFFFF"/><path d="M44 68h8v28h-8z" fill="#7FB3B8"/>`:'';
   const pallu=e.includes('pallu')?`<path d="M58 70c10 4 18 14 20 26H62z" fill="#F2A541"/>`:'';
-  const must=e.includes('moustache')?`<path d="M40 51c2.5 2 5.5 2 8 0 2.5 2 5.5 2 8 0-2 4-5.5 4.5-8 2.5-2.5 2-6 1.5-8-2.5z" fill="#2B2B2B"/>`:`<path d="M43 53c3 2 7 2 10 0" stroke="#1B1B1B" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const mouth=mood==='happy'?`<path d="M41 ${e.includes('moustache')?55:52}c3 4.5 11 4.5 14 0" stroke="#1B1B1B" stroke-width="2.2" fill="#fff" stroke-linecap="round"/>`
+    :mood==='puzzled'?`<ellipse cx="48" cy="${e.includes('moustache')?57:54}" rx="2.6" ry="2.2" fill="#1B1B1B"/>`
+    :e.includes('moustache')?'':`<path d="M43 53c3 2 7 2 10 0" stroke="#1B1B1B" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const must=(e.includes('moustache')?`<path d="M40 51c2.5 2 5.5 2 8 0 2.5 2 5.5 2 8 0-2 4-5.5 4.5-8 2.5-2.5 2-6 1.5-8-2.5z" fill="#2B2B2B"/>`:'')+mouth;
+  const brows=mood==='puzzled'?`<path d="M36 35.5l8-1.5M52 33l8 3" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round"/>`:mood==='happy'?`<path d="M37 35c2-2 6-2 8 0M51 35c2-2 6-2 8 0" stroke="#1B1B1B" stroke-width="1.8" fill="none" stroke-linecap="round"/>`:'';
   const bindi=e.includes('bindi')?`<circle cx="48" cy="34" r="2.2" fill="#B3261E"/>`:'';
   const glasses=e.includes('glasses')?`<g fill="none" stroke="#1B1B1B" stroke-width="1.8"><circle cx="41" cy="42" r="5"/><circle cx="55" cy="42" r="5"/><path d="M46 42h4"/></g>`:'';
   return `<svg width="${size}" height="${size}" viewBox="0 0 96 96" role="img" aria-label="${esc(p.name)}">
+  <defs><clipPath id="${cid}"><circle cx="48" cy="48" r="48"/></clipPath></defs><g clip-path="url(#${cid})">
   <circle cx="48" cy="48" r="48" fill="${L.bg}"/>
   <path d="M14 96c2-20 16-30 34-30s32 10 34 30z" fill="${L.outfit}"/>${outfitExtra}${pallu}
   <ellipse cx="48" cy="43" rx="17" ry="20" fill="${L.skin}"/>${hair}${bindi}
-  <circle cx="41" cy="42" r="2" fill="#1B1B1B"/><circle cx="55" cy="42" r="2" fill="#1B1B1B"/>${glasses}${must}</svg>`;
+  <circle cx="41" cy="42" r="2" fill="#1B1B1B"/><circle cx="55" cy="42" r="2" fill="#1B1B1B"/>${glasses}${brows}${must}</g></svg>`;
 }
 const LOCK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E716F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const CHECK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
@@ -870,7 +886,7 @@ function renderVisit(){
   }
   else if(V.step==='talk'){
     el.innerHTML=`<div style="background:var(--green);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:10px">
-      <button class="icon" data-a="close" aria-label="Close" style="color:#fff">${CLOSE}</button>${portrait(p,46)}
+      <button class="icon" data-a="close" aria-label="Close" style="color:#fff">${CLOSE}</button><span id="talkFace" style="display:flex">${portrait(p,46)}</span>
       <div style="flex:1"><div class="d" style="font-size:19px;line-height:1.1">${esc(p.name)}</div><div class="small" style="color:var(--mint)">${esc(p.role===p.place?p.role:p.role+' · '+p.place)}</div></div></div>
       <div class="chat" id="chat"></div><div id="sheet"></div>`;
     runTalk();
@@ -878,7 +894,7 @@ function renderVisit(){
   else if(V.step==='done'){
     const next=PEOPLE[V.i+1];
     el.innerHTML=`<div style="background:var(--green);color:#fff;flex:1;display:flex;flex-direction:column;padding:calc(48px + env(safe-area-inset-top)) 22px 28px;gap:16px">
-      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">${portrait(p,128)}
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px"><div class="unlock" aria-hidden="true">${portrait(p,128,'happy')}${'<i></i>'.repeat(8)}</div>
         <div class="label" style="color:var(--gold-text)">NEW CONNECTION</div>
         <div class="d" style="font-size:30px;line-height:1.1">You can now talk to ${esc(p.name)}</div>
         <div style="color:var(--mint)">${doneCount()} of ${PEOPLE.length} people in your Pune${streak()?' · '+streak()+'-day streak':''}</div></div>
@@ -899,9 +915,12 @@ function addMsg(who,line){
   c.insertAdjacentHTML('beforeend',`<div class="msg ${who}"><div class="d mr" lang="mr">${esc(line[0])}</div><div class="sub">${sub}</div></div>`);
   c.lastElementChild.scrollIntoView({behavior:'smooth',block:'end'});
 }
+function react(mood){const f=$('#talkFace');if(!f||!V)return;const p=V.p,my=V;f.innerHTML=portrait(p,46,mood);clearTimeout(f._h);f._h=setTimeout(()=>{if(V===my&&$('#talkFace'))$('#talkFace').innerHTML=portrait(p,46);},1300);}
+/* A friendly closing line from the character (from the reviewed safe list) */
+const CLOSER=['वा! छान!','vaa! chhaan!','Wow, nice!','वाह! बढ़िया!'];
 function runTalk(){
   const p=V.p, my=V;
-  if(V.t>=p.talk.length){$('#sheet').innerHTML=`<div class="sheet"><button class="btn" data-a="finish">Finish</button></div>`;return;}
+  if(V.t>=p.talk.length){if(!V.closed){V.closed=true;addMsg('them',CLOSER);react('happy');}$('#sheet').innerHTML=`<div class="sheet"><button class="btn" data-a="finish">Finish</button></div>`;return;}
   const s=p.talk[V.t];
   if(s.you){renderChoices(s);return;}
   let wait=700;
@@ -950,8 +969,8 @@ $('#v-visit').addEventListener('click',async e=>{
   if(b.classList.contains('choice')){
     const s=p.talk[V.t], ix=+b.dataset.ix, right=ix===s.you[0];
     if(right){const f=form(p.phrases[ix]);addMsg('you',[f[0],f[1],p.phrases[ix][2],p.phrases[ix][3]]);say(phraseFile(p,ix),f[0],.9,1);
-      V.log.push(ix);V.t++;$('#sheet').innerHTML='';const my=V;setTimeout(()=>{if(V===my&&V.step==='talk')runTalk();},900);}
-    else{b.classList.add('wrong');V.tries++;srsFail(pkey(p,s.you[0]));save();const said='That means “'+meaning(p.phrases[ix])+'”. ';$('#hintTxt').textContent=V.tries>1?said+'Answer: '+form(p.phrases[s.you[0]])[0]:said+(s.hint||'Try again.');}
+      react('happy');V.log.push(ix);V.t++;$('#sheet').innerHTML='';const my=V;setTimeout(()=>{if(V===my&&V.step==='talk')runTalk();},900);}
+    else{b.classList.add('wrong');react('puzzled');V.tries++;srsFail(pkey(p,s.you[0]));save();const mw=meaning(p.phrases[ix]),said='That means “'+mw+'”'+(/[?.!]$/.test(mw)?' ':'. ');$('#hintTxt').textContent=V.tries>1?said+'Answer: '+form(p.phrases[s.you[0]])[0]:said+(s.hint||'Try again.');}
     return;}
   if(a==='finish'){S.done[p.id]=1;coreIdx(p).forEach(i=>{const k=pkey(p,i);if(!S.review[k]){S.learned[k]=1;if(!Array.isArray(S.srs[k]))srsPass(k);}});save();V.step='done';return renderVisit();}
   if(a==='sharecard')return openShare(p,realLine(p)[0],b);
