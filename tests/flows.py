@@ -6,7 +6,7 @@ def said(text):
     """What speak() actually sends: the app strips the ___ name gaps."""
     return re.sub(r"_+", "", text)
 
-from people_data import form, pkey
+from people_data import form, meaning, pkey
 
 
 def seed_until(people, index, gender="m", lang="en", **extra):
@@ -33,6 +33,11 @@ def learn_all(app, person, female, verdicts=None):
             assert ph[4] in pg.inner_text("#v-visit"), f"{person['id']} phrase {k}: tip not shown"
         v = (verdicts or {}).get(k, "gotit")
         pg.click(f'#v-visit [data-a="{v}"]')
+        if v == "notyet":
+            # "Not yet" replays slowly and stays on the phrase; then the learner moves on
+            assert pg.inner_text("#v-visit .phrase .mr") == f[0]
+            assert app.spoken()[-1] == said(f[0])
+            pg.click('#v-visit [data-a="moveon"]')
     pg.wait_for_selector("#chat")
 
 
@@ -63,11 +68,14 @@ def complete_talk(app, person, female, wrong_first=True):
                 wrong = [ix for ix in you if ix != you[0]]
                 pg.click(f'#sheet .choice[data-ix="{wrong[0]}"]')
                 assert "wrong" in pg.get_attribute(f'#sheet .choice[data-ix="{wrong[0]}"]', "class")
-                assert pg.inner_text("#hintTxt") == step["hint"]
+                hi = app.state()["setup"]["lang"] == "hi"
+                said_w0 = f'That means “{meaning(person["phrases"][wrong[0]], hi)}”. '
+                assert pg.inner_text("#hintTxt") == said_w0 + step["hint"]
                 assert app.state()["review"].get(pkey(person, you[0])) == 1, "wrong answer must mark the phrase for review"
                 if len(wrong) > 1:
                     pg.click(f'#sheet .choice[data-ix="{wrong[1]}"]')
-                    assert pg.inner_text("#hintTxt") == "Answer: " + form(person["phrases"][you[0]], female)[0]
+                    said_w1 = f'That means “{meaning(person["phrases"][wrong[1]], hi)}”. '
+                    assert pg.inner_text("#hintTxt") == said_w1 + "Answer: " + form(person["phrases"][you[0]], female)[0]
             pg.click(f'#sheet .choice[data-ix="{you[0]}"]')
             you_n += 1
             app.pump_until(f"document.querySelectorAll('#chat .msg.you').length >= {you_n}")

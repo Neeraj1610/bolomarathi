@@ -154,3 +154,13 @@ def test_extractor_matches_what_the_app_renders(app, people):
     assert app.page.inner_text("#pplTotal") == str(len(people))
     assert app.page.locator("#map .stop").count() == len(people)
     assert extract_literal(INDEX.read_text(encoding="utf-8")).startswith("[")
+
+
+def test_real_life_line_points_at_a_taught_phrase(people):
+    """The 'try it for real' phrase must be one the conversation actually practises."""
+    for p in people:
+        assert "real" in p, f"{p['id']}: missing real:[phraseIndex, lead-in]"
+        i, lead = p["real"]
+        taught = {s["you"][0] for s in p["talk"] if "you" in s}
+        assert i in taught, f"{p['id']}: real phrase {i} is not a correct answer in the talk"
+        assert lead and not lead.endswith((".", ",")), p["id"]

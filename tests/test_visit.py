@@ -37,13 +37,13 @@ def test_visit_end_to_end(app, people, person_index, gender):
     done = pg.inner_text("#v-visit")
     assert f"You can now talk to {p['name']}" in done
     assert f"{person_index + 1} of {len(people)} people" in done
-    first_you = next(s["you"][0] for s in p["talk"] if "you" in s)
-    assert form(p["phrases"][first_you], female)[0] in done, "'Try it for real' should quote the first phrase used"
+    assert form(p["phrases"][p["real"][0]], female)[0] in done, "'Try it for real' should quote the person's real-life phrase"
+    assert p["real"][1] in done
     st = app.state()
     assert st["done"].get(p["id"]) == 1
     nxt = people[person_index + 1] if person_index + 1 < len(people) else None
     if nxt:
-        assert f"next: {nxt['name']}" in done
+        assert f"Next: meet {nxt['name']}" in done
 
     # Back home: this person done, next one unlocked, the rest still locked
     pg.click('#v-visit [data-a="close"]')
