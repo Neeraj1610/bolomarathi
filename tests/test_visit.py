@@ -4,7 +4,7 @@ Parametrised over PEOPLE (read from the app) and both learner genders."""
 import pytest
 
 from flows import complete_talk, learn_all, said, seed_until
-from people_data import form
+from people_data import form, pkey
 
 
 @pytest.mark.parametrize("gender", ["m", "f"])
@@ -28,7 +28,7 @@ def test_visit_end_to_end(app, people, person_index, gender):
 
     learn_all(app, p, female)
     st = app.state()
-    assert all(st["learned"].get(f"{p['id']}:{i}") == 1 for i in range(len(p["phrases"])))
+    assert all(st["learned"].get(pkey(p, i)) == 1 for i in range(len(p["phrases"])))
 
     complete_talk(app, p, female, wrong_first=True)
     pg.click('#sheet [data-a="finish"]')
@@ -67,13 +67,13 @@ def test_not_yet_marks_phrase_for_review(app, people):
     app.page.click("#heroGo")
     learn_all(app, p, False, verdicts={0: "notyet"})
     st = app.state()
-    assert st["review"].get(f"{p['id']}:0") == 1
-    assert f"{p['id']}:0" not in st["learned"]
+    assert st["review"].get(pkey(p, 0)) == 1
+    assert pkey(p, 0) not in st["learned"]
     # Finishing must not mark a review phrase as learned
     complete_talk(app, p, False, wrong_first=False)
     app.page.click('#sheet [data-a="finish"]')
     st = app.state()
-    assert f"{p['id']}:0" not in st["learned"] and st["review"].get(f"{p['id']}:0") == 1
+    assert pkey(p, 0) not in st["learned"] and st["review"].get(pkey(p, 0)) == 1
 
 
 def test_replay_repeats_last_line(app, people):

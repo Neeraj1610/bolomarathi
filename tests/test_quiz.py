@@ -3,7 +3,7 @@ scoring, review marking and best score."""
 import pytest
 
 from flows import said, seed_until
-from people_data import form, meaning
+from people_data import form, meaning, pkey
 
 
 def met_phrases(people, done_ids):
@@ -29,7 +29,7 @@ def correct_option(app, met, female, lang):
         cands = [(p, i, ph) for p, i, ph in met if said(form(ph, female)[0]) == said(mr)]
         hits = [n for n, t in enumerate(texts) if t in {meaning(ph, hindi) for _, _, ph in cands}]
     assert len(hits) == 1, f"expected exactly one correct option, got {hits} for {label}: {texts}"
-    keys = {f"{p['id']}:{i}" for p, i, ph in cands}
+    keys = {pkey(p, i) for p, i, ph in cands}
     assert len(keys) == 1, f"ambiguous question, candidates {keys}"
     return hits[0], keys.pop()
 
@@ -47,7 +47,7 @@ def test_quiz_scoring_and_review_marking(app, people, lang, gender):
     done = [p["id"] for p in people[:2]]
     met = met_phrases(people, done)
     assert len(met) >= 10, "content assumption: first two people give a full 10-question quiz"
-    due = [f"{people[0]['id']}:1", f"{people[1]['id']}:2", f"{people[0]['id']}:3"]
+    due = [pkey(people[0], 1), pkey(people[1], 2), pkey(people[0], 3)]
     app.open(seed_until(people, 2, lang=lang, gender=gender, review={k: 1 for k in due}))
     pg = app.page
     app.tab("practice")

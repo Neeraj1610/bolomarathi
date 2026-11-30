@@ -502,8 +502,8 @@ const PEOPLE=[
    STATE
    ====================================================================== */
 const KEY='pontalk_v2';
-let S={setup:null,learned:{},review:{},done:{},stars:{},best:null,days:[]};
-try{const old=JSON.parse(localStorage.getItem(KEY)||'null'); if(old) S=Object.assign(S,old);}catch(e){}
+let S={setup:null,learned:{},review:{},done:{},stars:{},best:null,days:[],v:3};
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null'); if(old) S=Object.assign(S,{v:0},old);}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const $=s=>document.querySelector(s);
 
@@ -521,7 +521,14 @@ function srsMigrate(){
   /* phrases learned before the schedule existed: spread their first review over the next 3 days */
   Object.keys(S.learned||{}).forEach(k=>{if(!Array.isArray(S.srs[k]))S.srs[k]=[1,t+1+(n++%3)];});
 }
-srsMigrate();save();
+function keyMigrate(st){
+  /* Saved state before version 3 used "person:index" keys: map them to stable keys using this build's content. */
+  if(!st||st.v>=3)return st;
+  const known=new Set();PEOPLE.forEach(p=>p.phrases.forEach((x,i)=>known.add(pkey(p,i))));
+  const conv=k=>{if(known.has(k))return k;const m=/^([\w-]+):(\d+)$/.exec(k);if(!m)return null;const p=PEOPLE.find(x=>x.id===m[1]);const i=+m[2];return p&&p.phrases[i]?pkey(p,i):null;};
+  ['learned','review','srs'].forEach(f=>{const o=st[f],r={};if(o&&typeof o==='object'){Object.keys(o).forEach(k=>{const n=conv(k);if(n)r[n]=o[k];});}st[f]=r;});
+  st.v=3;return st;
+}
 function isDue(k){const s=S.srs[k];return !!S.review[k]||(Array.isArray(s)&&s[0]<4&&s[1]<=dayNum());}
 function srsFail(k){S.review[k]=1;S.srs[k]=[0,dayNum()];}
 function srsPass(k){
@@ -531,7 +538,13 @@ function srsPass(k){
   const lvl=s[0]+1;S.srs[k]=lvl>GAPS.length?[4,0]:[lvl,t+GAPS[lvl-1]];
 }
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pkey=(p,i)=>p.id+':'+i;
+/* Stable phrase keys: person id + a short hash of the phrase's Marathi text.
+   Reordering or inserting phrases never moves progress onto the wrong phrase.
+   Editing a phrase's Marathi text gives it a new key (its progress and audio start fresh), which is intended. */
+function hid(t){let h=0x811c9dc5;const s=String(t);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(36);}
+const doneCount=()=>PEOPLE.filter(p=>S.done[p.id]).length;
+const pkey=(p,i)=>p.id+':'+hid(p.phrases[i][0]);
+S=keyMigrate(S);srsMigrate();if(S.setup)save();
 const fmtDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function markDay(){const t=fmtDay(new Date()); if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400);save();}}
 function streak(){const set=new Set(S.days);let n=0;const d=new Date();if(!set.has(fmtDay(d)))d.setDate(d.getDate()-1);while(set.has(fmtDay(d))){n++;d.setDate(d.getDate()-1);}return n;}
@@ -635,8 +648,8 @@ const Clip={el:null,missing:new Set(),urls:new Map(),loading:new Map(),
     a.defaultPlaybackRate=a.playbackRate=slow?.7:1;
     return a.play();}
 };
-function phraseFile(p,i){return p.id+'-p'+i+(female()&&p.phrases[i][5]?'-f':'');}
-function talkFile(p,j){return p.id+'-t'+j;}
+function phraseFile(p,i){return p.id+'-p-'+hid(p.phrases[i][0])+(female()&&p.phrases[i][5]&&p.phrases[i][5][0]!==p.phrases[i][0]?'-f':'');}
+function talkFile(p,j){return p.id+'-t-'+hid(p.talk[j].them[0])+(p.talk[j].rate>1?'-fast':'');}
 function personFiles(p){return p.phrases.map((_,i)=>phraseFile(p,i)).concat(p.talk.map((s,j)=>s.them?talkFile(p,j):null));}
 /* Play the recording for `file` if there is one, otherwise speak `text` with the phone's voice. */
 function say(file,text,rate,pitch,slow){
@@ -711,7 +724,7 @@ $('#setGo').addEventListener('click',()=>{if(!draft.gender){toast('Choose how yo
    HOME
    ====================================================================== */
 function renderHome(){
-  const n=Object.keys(S.done).length, cur=unlockedIdx();
+  const n=doneCount(), cur=unlockedIdx();
   $('#pplCount').textContent=n;$('#pplTotal').textContent=PEOPLE.length;
   const st=streak();$('#streakTxt').textContent=st?st+'-day streak':'';
   const h=new Date().getHours();$('#hello').textContent=h<12?'Shubh sakaal':h<17?'Namaskar':'Shubh sandhyaa';
@@ -826,7 +839,7 @@ function renderVisit(){
       <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">${portrait(p,128)}
         <div class="label" style="color:var(--gold)">NEW CONNECTION</div>
         <div class="d" style="font-size:30px;line-height:1.1">You can now talk to ${esc(p.name)}</div>
-        <div style="color:var(--mint)">${Object.keys(S.done).length} of ${PEOPLE.length} people in your Pune${streak()?' · '+streak()+'-day streak':''}</div></div>
+        <div style="color:var(--mint)">${doneCount()} of ${PEOPLE.length} people in your Pune${streak()?' · '+streak()+'-day streak':''}</div></div>
       <div style="background:var(--bg);color:var(--ink);border-radius:20px;padding:14px 16px"><div class="label">TRY IT FOR REAL</div>
         <div style="margin-top:4px">Next time you're at a ${esc(p.place.toLowerCase())}, say <b lang="mr">"${esc(form(p.phrases[V.log.length?V.log[0]:0])[0])}"</b>. Then tap the button below.</div>
         <button class="btn plain" data-a="sharecard" style="margin-top:10px;min-height:44px;color:var(--green)">${SHARE} Share as a picture</button></div>
@@ -979,7 +992,7 @@ function cleanState(o){
   const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   if(!isObj(o)||!isObj(o.setup))return null;
   const su=o.setup;if(!['hi','en'].includes(su.lang)||!['m','f'].includes(su.gender))return null;
-  const okKey=k=>k.length<80&&/^[\w-]+(:\d+)?$/.test(k);
+  const okKey=k=>k.length<80&&/^[\w-]+(:[a-z0-9]+)?$/.test(k);
   const num=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<1e7;
   const map=(x,ok)=>{const r={};if(isObj(x))Object.keys(x).forEach(k=>{if(okKey(k)&&ok(x[k]))r[k]=x[k];});return r;};
   const out={};
@@ -989,7 +1002,8 @@ function cleanState(o){
     learned:map(o.learned,num),review:map(o.review,num),done:map(o.done,num),stars:map(o.stars,num),
     best:num(o.best)&&o.best<=10?Math.round(o.best):null,
     days:Array.isArray(o.days)?o.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-400):[],
-    srs:map(o.srs,v=>Array.isArray(v)&&v.length===2&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<=4&&Number.isInteger(v[1])&&v[1]>=0)});
+    srs:map(o.srs,v=>Array.isArray(v)&&v.length===2&&Number.isInteger(v[0])&&v[0]>=0&&v[0]<=4&&Number.isInteger(v[1])&&v[1]>=0),
+    v:Number.isInteger(o.v)?o.v:0});
 }
 async function readCode(text){
   const raw=String(text||''), cands=[];
@@ -1003,7 +1017,7 @@ async function readCode(text){
       let u8=b64d(c.slice(3));
       if(c[2]==='2'){if(!window.DecompressionStream){why='This phone\'s browser is too old to open this code. Update it and try again.';continue;}
         u8=await pipeBytes(u8,new DecompressionStream('deflate-raw'));}
-      const st=cleanState(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(u8)));
+      const st=keyMigrate(cleanState(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(u8))));
       if(st)return st; why='This code doesn\'t contain any Pontalk progress.';
     }catch(e){}
   }

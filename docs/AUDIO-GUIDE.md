@@ -8,15 +8,17 @@ You don't have to record everything at once. Any file that is missing is read by
 
 | What | File name | Example |
 |---|---|---|
-| Phrase (default / male form) | `audio/<personId>-p<index>.mp3` | `audio/anna-p4.mp3` |
-| Phrase, female form | `audio/<personId>-p<index>-f.mp3` | `audio/joshi-p4-f.mp3` |
-| A line the character says in the conversation | `audio/<personId>-t<stepIndex>.mp3` | `audio/anna-t2.mp3` |
+| Phrase (default / male form) | `audio/<personId>-p-<code>.mp3` | `audio/anna-p-6omnql.mp3` |
+| Phrase, female form | `audio/<personId>-p-<code>-f.mp3` | `audio/joshi-p-…-f.mp3` |
+| A line the character says in the conversation | `audio/<personId>-t-<code>.mp3` (`-fast` for quick lines) | `audio/anna-t-….mp3` |
 
-You don't need to work these out. `docs/audio-script.csv` lists every file the app can play (108 at the moment), with the Marathi text, the pronunciation, the English meaning and a voice suggestion. Open it in Google Sheets and tick off rows as you go.
+`<code>` is a short code made from the Marathi sentence itself. If phrases are reordered, nothing needs re-recording; if a sentence is corrected, it gets a new code, so the old recording is never played for the new words.
+
+You don't need to work these out. `docs/audio-script.csv` lists every file the app can play (165 at the moment), with the Marathi text, the pronunciation, the English meaning and a voice suggestion. Open it in Google Sheets and tick off rows as you go.
 
 - **Slow** button: the app plays the same file at 70% speed and keeps the pitch the same, so you don't need slow versions.
 - **Your line in a conversation**: the app reuses the phrase file. No separate recording needed.
-- **Dr. Kulkarni**: `kulkarni-t2` and `kulkarni-t4` are marked FAST in the CSV. Generate them at a quick, real-doctor pace. `kulkarni-t6` is the slow, broken-up version.
+- **Dr. Kulkarni**: the lines whose file names end in `-fast` are marked FAST in the CSV. Generate them at a quick, real-doctor pace. The repeat line without `-fast` is the slow, broken-up version.
 - **`___` in a phrase** (e.g. "माझं नाव ___ आहे") is a blank for the learner's name. Leave a short pause there.
 - **Male and female forms**: some phrases change with the speaker (मी राहतो / मी राहते). The CSV tells you when a file needs the other gender's voice.
 

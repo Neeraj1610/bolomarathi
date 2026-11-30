@@ -72,6 +72,27 @@ def load_people():
     return _CACHE
 
 
+def hid(text):
+    """Same hash as hid() in index.html: FNV-1a 32-bit over UTF-16 code units, base36."""
+    h = 0x811c9dc5
+    b = str(text).encode("utf-16-le")
+    for i in range(0, len(b), 2):
+        h ^= b[i] | (b[i + 1] << 8)
+        h = (h * 16777619) & 0xffffffff
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"
+    out = ""
+    while True:
+        h, r = divmod(h, 36)
+        out = d[r] + out
+        if not h:
+            return out
+
+
+def pkey(p, i):
+    """Progress key for phrase i of person p (stable across reordering)."""
+    return f"{p['id']}:{hid(p['phrases'][i][0])}"
+
+
 def form(ph, female):
     """Mirror of the app's form(): [marathi, pronunciation] for the learner's gender."""
     if female and len(ph) > 5 and ph[5]:

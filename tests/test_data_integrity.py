@@ -25,7 +25,7 @@ def test_person_ids_unique(people):
 
 
 def test_person_ids_safe_for_storage_keys(people):
-    # Progress keys are `${id}:${index}`: a ':' in an id would make keys ambiguous.
+    # Progress keys are `${id}:${hash}`: a ':' in an id would make keys ambiguous.
     bad = [p["id"] for p in people if not re.fullmatch(r"[a-z0-9_-]+", str(p.get("id")))]
     assert not bad, f"Person ids should be lowercase slugs: {bad}"
 

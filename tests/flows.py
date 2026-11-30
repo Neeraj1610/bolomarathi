@@ -6,7 +6,7 @@ def said(text):
     """What speak() actually sends: the app strips the ___ name gaps."""
     return re.sub(r"_+", "", text)
 
-from people_data import form
+from people_data import form, pkey
 
 
 def seed_until(people, index, gender="m", lang="en", **extra):
@@ -64,7 +64,7 @@ def complete_talk(app, person, female, wrong_first=True):
                 pg.click(f'#sheet .choice[data-ix="{wrong[0]}"]')
                 assert "wrong" in pg.get_attribute(f'#sheet .choice[data-ix="{wrong[0]}"]', "class")
                 assert pg.inner_text("#hintTxt") == step["hint"]
-                assert app.state()["review"].get(f"{person['id']}:{you[0]}") == 1, "wrong answer must mark the phrase for review"
+                assert app.state()["review"].get(pkey(person, you[0])) == 1, "wrong answer must mark the phrase for review"
                 if len(wrong) > 1:
                     pg.click(f'#sheet .choice[data-ix="{wrong[1]}"]')
                     assert pg.inner_text("#hintTxt") == "Answer: " + form(person["phrases"][you[0]], female)[0]

@@ -3,6 +3,7 @@ import datetime as dt
 import json
 
 from flows import seed_until
+from people_data import pkey
 
 NOW = dt.datetime(2026, 11, 29, 10, 0, 0)
 
@@ -84,7 +85,7 @@ def test_progress_persists_across_reload(app, people):
     assert app.view() == "v-home", "returning learners go straight home, not to setup"
     assert app.state() == before
     assert before["setup"] == {"lang": "en", "gender": "f"}
-    assert before["learned"] == {f"{p['id']}:0": 1} and before["review"] == {f"{p['id']}:1": 1}
+    assert before["learned"] == {pkey(p, 0): 1} and before["review"] == {pkey(p, 1): 1}
     app.tab("practice")
     assert pg.inner_text("#pracSub") == f"{len(p['phrases'])} phrases from your people · 1 need practice"
     assert pg.locator("#phrasebook [data-say]").count() == len(p["phrases"])
