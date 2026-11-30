@@ -283,7 +283,7 @@ button:disabled{cursor:default}
    ====================================================================== */
 const PEOPLE=[
  {id:'anna',name:'Anna',role:'Chai tapri',place:'Chai tapri',goal:'Greet Anna and order your morning chai.',real:[4,'Next time you’re at a chai tapri'],
-  look:{bg:'#FDEBCB',skin:'#6E4430',hair:'#2A2420',style:'short',outfit:'#F7F3EA',extra:['moustache']},pitch:.85,
+  look:{bg:'#FDEBCB',skin:'#A8714D',hair:'#2A2420',style:'short',outfit:'#F7F3EA',extra:['moustache']},pitch:.85,
   phrases:[
    ['नमस्कार','namaskaar','Hello','नमस्ते'],
    ['कसे आहात?','kase aahaat?','How are you?','आप कैसे हैं?','To a woman: कशा आहात? (kashaa aahaat?)'],
@@ -303,7 +303,7 @@ const PEOPLE=[
    {them:['हा घ्या.','haa ghyaa','Here you go.','यह लीजिए।']},
    {you:[3,7,1],hint:'Say thank you.'}]},
  {id:'joshi',name:'Joshi aunty',role:'Neighbour',place:'Your building',goal:'Introduce yourself to your new neighbour.',real:[2,'Next time you meet a neighbour'],
-  look:{bg:'#E3DDF2',skin:'#B07A55',hair:'#9A9A9A',style:'bun',outfit:'#2E6B5A',extra:['bindi','glasses']},pitch:1.15,
+  look:{bg:'#E3DDF2',skin:'#7A4A32',hair:'#9A9A9A',style:'bun',outfit:'#2E6B5A',extra:['bindi','glasses']},pitch:1.15,
   phrases:[
    ['माझं नाव ___ आहे','maajha naav ___ aahe','My name is ___','मेरा नाम ___ है','Say your own name in the gap.'],
    ['तुमचं नाव काय?','tumcha naav kaay?','What is your name?','आपका नाम क्या है?'],
@@ -324,7 +324,7 @@ const PEOPLE=[
    {them:['वा! छान.','vaa! chhaan','Wow, lovely!','वाह! बढ़िया।']},
    {you:[2,6,4],hint:'Tell her it was nice to meet her.'}]},
  {id:'raju',name:'Raju',role:'Watchman',place:'Society gate',goal:'Ask Raju how to get to the bus stop.',real:[5,'Next time you need directions'],
-  look:{bg:'#D8E6F2',skin:'#7A4A32',hair:'#1F1A17',style:'cap',outfit:'#3D4F7A',extra:['moustache']},pitch:.9,
+  look:{bg:'#D8E6F2',skin:'#B07A55',hair:'#1F1A17',style:'cap',outfit:'#3D4F7A',extra:['moustache']},pitch:.9,
   phrases:[
    ['कुठे?','kuthe?','Where?','कहाँ?'],
    ['काय?','kaay?','What?','क्या?'],
@@ -342,7 +342,7 @@ const PEOPLE=[
    {you:[6,3,2],hint:'Ask how far it is.'},
    {them:['पाच मिनिटं.','paach minita','Five minutes.','पाँच मिनट।']}]},
  {id:'shinde',name:'Shinde kaka',role:'Kirana shop',place:'Kirana shop',goal:'Buy milk and count your change.',real:[11,'At a kirana shop, say the price back in Marathi, like'],
-  look:{bg:'#E8F0DA',skin:'#9A6343',hair:'#E8E4DC',style:'grey',outfit:'#C25B3A',extra:['glasses']},pitch:.8,
+  look:{bg:'#E8F0DA',skin:'#8D5A3B',hair:'#E8E4DC',style:'grey',outfit:'#C25B3A',extra:['glasses']},pitch:.8,
   phrases:[
    ['एक','ek','One','एक'],['दोन','don','Two','दो'],['तीन','teen','Three','तीन'],['चार','chaar','Four','चार'],
    ['पाच','paach','Five','पाँच'],['सहा','sahaa','Six','छह'],['सात','saat','Seven','सात'],['आठ','aath','Eight','आठ'],
@@ -357,8 +357,8 @@ const PEOPLE=[
    {them:['किती दिले?','kiti dile?','How much did you give?','कितने दिए?']},
    {you:[11,4,10],hint:'You gave fifty.'},
    {them:['हे घ्या, दहा रुपये.','he ghyaa, dahaa rupaye','Here, ten rupees.','यह लीजिए, दस रुपये।']}]},
- {id:'sunanda',name:'Sunanda mavshi',role:'Sabzi stall',place:'Sabzi stall',goal:'Buy onions without overpaying.',real:[6,'Next time you’re at a sabzi stall'],
-  look:{bg:'#CFE3E3',skin:'#9A6343',hair:'#1F1A17',style:'long',outfit:'#7A2E5A',extra:['bindi','pallu']},pitch:1.2,
+ {id:'sunanda',name:'Sunanda mavshi',role:'Sabzi stall',place:'Sabzi stall',goal:'Bargain like a local for your onions.',real:[6,'Next time you’re at a sabzi stall'],
+  look:{bg:'#CFE3E3',skin:'#6E4430',hair:'#1F1A17',style:'long',outfit:'#7A2E5A',extra:['bindi','pallu']},pitch:1.2,
   phrases:[
    ['याची किंमत किती?','yaachi kimmat kiti?','What is the price of this?','इसकी कीमत कितनी है?'],
    ['खूप महाग आहे','khoop mahaag aahe','It is very expensive','बहुत महँगा है'],
@@ -373,13 +373,13 @@ const PEOPLE=[
    {them:['या, या! काय देऊ?','yaa, yaa! kaay deu?','Come, come! What can I give you?','आइए, आइए! क्या दूँ?']},
    {you:[5,8,4],hint:'You want a kilo of onions.'},
    {them:['साठ रुपये.','saath rupaye','Sixty rupees.','साठ रुपये।']},
-   {note:'Onions are ₹40 a kilo everywhere else.'},
+   {note:'Bargaining a little is normal here. Try it, politely.'},
    {you:[1,3,6],hint:'Tell her it is too expensive.'},
    {them:['बरं, पन्नास.','bara, pannaas','Okay, fifty.','ठीक है, पचास।']},
    {you:[6,0,4],hint:'Ask if you can pay by UPI.'},
    {them:['हो, चालेल.','ho, chaalel','Yes, that works.','हाँ, चलेगा।']}]},
  {id:'ganesh',name:'Ganesh kaka',role:'Auto driver',place:'Auto stand',goal:'Get to the station, by the meter.',real:[1,'Next time you take an auto'],
-  look:{bg:'#F2A541',skin:'#8D5A3B',hair:'#D9D4CC',style:'grey',outfit:'#C8B07A',extra:['moustache']},pitch:.8,
+  look:{bg:'#F2A541',skin:'#B98564',hair:'#D9D4CC',style:'grey',outfit:'#C8B07A',extra:['moustache']},pitch:.8,
   phrases:[
    ['स्टेशनला येणार का?','stationlaa yenaar kaa?','Will you go to the station?','स्टेशन चलेंगे क्या?','Ask autos this way: the place + "-laa yenaar kaa?"'],
    ['मीटरने चला','meterne chalaa','Go by the meter','मीटर से चलिए','-ने (-ne) works like Hindi से: मीटरने = by the meter.'],
@@ -399,7 +399,7 @@ const PEOPLE=[
    {note:'You reach the station.'},
    {you:[2,3,5],hint:'Ask him to stop.'}]},
  {id:'snehal',name:'Snehal',role:'Colleague',place:'Office canteen',goal:'Have lunch with a colleague.',real:[4,'Next time you eat out'],
-  look:{bg:'#FBE1D6',skin:'#A8714D',hair:'#2A1E18',style:'long',outfit:'#16707A',extra:['glasses']},pitch:1.15,
+  look:{bg:'#FBE1D6',skin:'#6E4430',hair:'#2A1E18',style:'long',outfit:'#16707A',extra:['glasses']},pitch:1.15,
   phrases:[
    ['मला भूक लागली आहे','malaa bhook laagli aahe','I am hungry','मुझे भूख लगी है'],
    ['मला तहान लागली आहे','malaa tahaan laagli aahe','I am thirsty','मुझे प्यास लगी है'],
@@ -420,7 +420,7 @@ const PEOPLE=[
    {them:['कसा आहे?','kasaa aahe?','How is it?','कैसा है?']},
    {you:[7,0,6],hint:'Say it is very nice.'}]},
  {id:'kulkarni',name:'Dr. Kulkarni',role:'Doctor',place:'Clinic',goal:'Keep up when the doctor talks fast.',real:[3,'Next time someone speaks Marathi too fast for you'],
-  look:{bg:'#E6F0F0',skin:'#B98564',hair:'#3A332E',style:'short',outfit:'#FFFFFF',extra:['glasses','coat']},pitch:1,
+  look:{bg:'#E6F0F0',skin:'#7A4A32',hair:'#3A332E',style:'short',outfit:'#FFFFFF',extra:['glasses','coat']},pitch:1,
   phrases:[
    ['माफ करा','maaf karaa','Sorry / excuse me','माफ़ कीजिए'],
    ['मला समजलं नाही','malaa samajla naahi','I didn\'t understand','मुझे समझ नहीं आया'],
@@ -440,7 +440,7 @@ const PEOPLE=[
    {them:['औषध... दिवसातून... दोनदा... घ्या.','aushadh... divsaatun... dondaa... ghyaa','Take the medicine... twice... a day.','दवाई... दिन में... दो बार... लीजिए।'],rate:.7},
    {you:[6,0,1],hint:'Tell her that works.'}]},
  {id:'deshpande',name:'Deshpande kaka',role:'Landlord',place:'Landlord\'s flat',goal:'Pay the rent and get the leaking tap fixed this week, not "next week".',real:[2,'Next time something needs fixing at home'],
-  look:{bg:'#E9E2D0',skin:'#A8714D',hair:'#CFCAC2',style:'grey',outfit:'#5A6B3A',extra:['glasses','moustache']},pitch:.85,
+  look:{bg:'#E9E2D0',skin:'#9A6343',hair:'#CFCAC2',style:'grey',outfit:'#5A6B3A',extra:['glasses','moustache']},pitch:.85,
   phrases:[
    ['नळ गळतोय','nal galtoy','The tap is leaking','नल टपक रहा है','नळ (nal) = tap. ळ is the curled-back L.'],
    ['कधी दुरुस्त होईल?','kadhi durust hoeel?','When will it be fixed?','कब ठीक होगा?'],
@@ -462,7 +462,7 @@ const PEOPLE=[
    {them:['आज नाही जमणार. उद्या सकाळी प्लंबर पाठवतो.','aaj naahi jamnaar. udyaa sakaali plumber paathavto','Not possible today. I\'ll send a plumber tomorrow morning.','आज नहीं हो पाएगा। कल सुबह प्लंबर भेजता हूँ।']},
    {you:[9,4,1],hint:'Tomorrow morning is fine. Agree and thank him.'}]},
  {id:'kedar',name:'Kedar',role:'Pharmacist',place:'Medical store',goal:'Get something for a cold and understand how to take it.',real:[9,'Next time you’re at a medical store'],
-  look:{bg:'#DDEFE6',skin:'#9A6343',hair:'#1F1A17',style:'short',outfit:'#3A7A8A',extra:['coat']},pitch:1.05,
+  look:{bg:'#DDEFE6',skin:'#8D5A3B',hair:'#1F1A17',style:'short',outfit:'#3A7A8A',extra:['coat']},pitch:1.05,
   phrases:[
    ['मला सर्दी झाली आहे','malaa sardi jhaali aahe','I have a cold','मुझे सर्दी हो गई है'],
    ['माझं डोकं दुखतंय','maajha doka dukhtay','I have a headache','मेरा सिर दुख रहा है'],
@@ -484,7 +484,7 @@ const PEOPLE=[
    {them:['हो, थोडी झोप येते. तीन दिवसांत बरं नाही वाटलं, तर डॉक्टरला दाखवा.','ho, thodi jhop yete. teen divsaant bara naahi vaatla, tar doctorlaa daakhvaa','Yes, a little. If you don\'t feel better in three days, see a doctor.','हाँ, थोड़ी नींद आती है। तीन दिन में ठीक न लगे, तो डॉक्टर को दिखाइए।'],rate:1.05},
    {you:[9,4,1],hint:'Ask how much it comes to.'}]},
  {id:'sachin',name:'Sachin',role:'Delivery partner',place:'Building gate',goal:'Get your order, even with the lift out of order.',real:[1,'Next time a delivery arrives'],
-  look:{bg:'#FCE3C4',skin:'#7A4A32',hair:'#1F1A17',style:'cap',outfit:'#D9572B',extra:[]},pitch:1,
+  look:{bg:'#FCE3C4',skin:'#A8714D',hair:'#1F1A17',style:'cap',outfit:'#D9572B',extra:[]},pitch:1,
   phrases:[
    ['तिसरा मजला','tisraa majlaa','Third floor','तीसरी मंज़िल','मजला (majlaa) = floor. Second floor: दुसरा मजला (dusraa majlaa).'],
    ['मी खाली येतोय','mi khaali yetoy','I am coming down','मैं नीचे आ रहा हूँ',null,['मी खाली येतेय','mi khaali yetey']],
@@ -506,7 +506,7 @@ const PEOPLE=[
    {them:['हो, बरोबर. मग OTP सांगा.','ho, barobar. mag OTP saangaa','Yes, right. Then tell me the OTP.','हाँ, सही। तो OTP बताइए।']},
    {you:[9,7,2],hint:'Say you\'ll tell him the OTP.'}]},
  {id:'mangal',name:'Mangal mavshi',role:'House help',place:'Kitchen',goal:'Agree on food, timing and salary with your new cook, politely.',real:[1,'Next time you talk to your house help'],
-  look:{bg:'#F6DCE3',skin:'#8D5A3B',hair:'#2A2420',style:'bun',outfit:'#2E7A4F',extra:['bindi','pallu']},pitch:1.15,
+  look:{bg:'#F6DCE3',skin:'#B07A55',hair:'#2A2420',style:'bun',outfit:'#2E7A4F',extra:['bindi','pallu']},pitch:1.15,
   phrases:[
    ['आज पोळी-भाजी करा','aaj poli-bhaaji karaa','Please make chapati and sabzi today','आज रोटी-सब्ज़ी बनाइए','पोळी (poli) is what Pune calls chapati.'],
    ['तेल कमी घाला','tel kami ghaalaa','Please use less oil','तेल कम डालिए'],

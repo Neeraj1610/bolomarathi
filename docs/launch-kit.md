@@ -81,7 +81,7 @@ Length: ~25 s. Teaches: चालेल (chaalel) — "That works / it'll do"
 | 15–21 s | Phrase card | चालेल / chaalel / chalega, theek hai | "Chaalel, matlab chalega. Sawaal mein bolo toh: chaalel kaa? Chalega kya?" |
 | 21–25 s | App screen | "Pontalk try karna? चालेल. Link in bio" | "Pontalk try karoge? Chaalel?" |
 
-### Reel 7 — "Watchman bhaiya aur mera parcel"
+### Reel 7 — "Watchman dada aur mera parcel"
 Length: ~30 s. Teaches: माझं पार्सल आलं का? (maajha parcel aala kaa?) — "Has my parcel come?"
 
 | Time | Visual | On-screen text | Narration (VO) |
