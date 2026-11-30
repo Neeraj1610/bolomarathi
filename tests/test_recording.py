@@ -93,6 +93,7 @@ def test_mic_permission_denied_shows_message(browser, base_url, people):
         pg.evaluate("localStorage.setItem('pontalk_v2', JSON.stringify({setup:{lang:'en',gender:'m'}}))")
         pg.reload()
         pg.click("#heroGo"); pg.click('#v-visit [data-a="learn"]')
+        pg.wait_for_timeout(2000)  # let the phrase's auto-play (and any voice message) finish first
         pg.click("#recBtn", force=True)  # pulsing while live
         pg.wait_for_function("document.querySelector('#toast').textContent === 'Allow the microphone to record yourself, or just skip this step.'")
         assert pg.locator("#recBtn.live").count() == 0

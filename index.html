@@ -638,7 +638,7 @@ if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 function audioMode(t){try{if(navigator.audioSession)navigator.audioSession.type=t;}catch(e){}}
 audioMode('playback');
 function speak(text,rate,pitch){
-  if(!('speechSynthesis' in window)){toast('This phone can\'t read text aloud. Try Chrome or Safari.');return;}
+  if(!('speechSynthesis' in window)){if(!warned){warned=true;toast('This phone can\'t read text aloud. Try Chrome or Safari.');}return;}
   audioMode('playback');
   Clip.stop();
   const ss=window.speechSynthesis;
